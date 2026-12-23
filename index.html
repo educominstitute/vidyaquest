@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VidyaQuest — CBSE 2D Learning Adventure</title>
+  <!-- Kid-friendly rounded fonts + crisp Devanagari for Hindi -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Devanagari:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --text-dark: #1e293b;
+      --text-muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Fredoka', 'Nunito', 'Noto Sans Devanagari', sans-serif;
+      background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 60%, #86efac 100%);
+      color: var(--text-dark);
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Fullscreen Game Canvas */
+    #gameCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    /* Screen Overlays */
+    .screen {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.97);
+    }
+
+    /* Tactile Kid-Friendly 3D Buttons */
+    .btn-3d {
+      font-family: inherit;
+      font-weight: 700;
+      border: none;
+      border-radius: 18px;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      position: relative;
+      outline: none;
+    }
+
+    .btn-3d:active {
+      transform: translateY(4px);
+    }
+
+    .btn-3d:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-orange {
+      background: linear-gradient(180deg, #ff9800 0%, #f57c00 100%);
+      color: #fff;
+      box-shadow: 0 5px 0 #c65100, 0 8px 16px rgba(245, 124, 0, 0.3);
+    }
+    .btn-orange:active { box-shadow: 0 1px 0 #c65100; }
+
+    .btn-green {
+      background: linear-gradient(180deg, #66bb6a 0%, #43a047 100%);
+      color: #fff;
+      box-shadow: 0 5px 0 #2e7d32, 0 8px 16px rgba(67, 160, 71, 0.3);
+    }
+    .btn-green:active { box-shadow: 0 1px 0 #2e7d32; }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #42a5f5 0%, #1e88e5 100%);
+      color: #fff;
+      box-shadow: 0 5px 0 #1565c0, 0 8px 16px rgba(30, 136, 229, 0.28);
+    }
+    .btn-blue:active { box-shadow: 0 1px 0 #1565c0; }
+
+    .btn-yellow {
+      background: linear-gradient(180deg, #ffeb3b 0%, #fbc02d 100%);
+      color: #5d4037;
+      box-shadow: 0 5px 0 #f57f17, 0 6px 14px rgba(251, 192, 45, 0.3);
+    }
+    .btn-yellow:active { box-shadow: 0 1px 0 #f57f17; }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #ab47bc 0%, #8e24aa 100%);
+      color: #fff;
+      box-shadow: 0 5px 0 #6a1b9a;
+    }
+    .btn-purple:active { box-shadow: 0 1px 0 #6a1b9a; }
+
+    .btn-white {
+      background: #ffffff;
+      color: var(--text-dark);
+      box-shadow: 0 4px 0 #cbd5e1, 0 5px 12px rgba(15, 23, 42, 0.1);
+    }
+    .btn-white:active { box-shadow: 0 1px 0 #cbd5e1; }
+
+    /* Cards */
+    .main-card {
+      width: 100%;
+      max-width: 840px;
+      max-height: 95dvh;
+      overflow-y: auto;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 30px;
+      padding: 18px 22px 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18), 0 0 0 5px rgba(255, 255, 255, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .login-card {
+      max-width: 520px;
+      padding: 22px 24px 24px;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ffca28, #ff7043);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 4px 0 #d84315;
+      flex-shrink: 0;
+    }
+
+    .logo-title {
+      margin: 0;
+      font-size: clamp(1.5rem, 3.8vw, 2rem);
+      line-height: 1.05;
+      color: #1e3a8a;
+    }
+
+    .logo-sub {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Login Tabs */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 18px;
+    }
+
+    .tab-btn {
+      padding: 10px;
+      border-radius: 14px;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      background: transparent;
+      color: #475569;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      border: 2.5px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .text-input:focus {
+      border-color: #3b82f6;
+    }
+
+    /* Avatar Picker */
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .avatar-btn {
+      padding: 10px 4px;
+      border-radius: 16px;
+      background: #f1f5f9;
+      border: 2.5px solid transparent;
+      box-shadow: 0 4px 0 #cbd5e1;
+      flex-direction: column;
+      gap: 2px;
+      color: #334155;
+    }
+
+    .avatar-btn .av-emoji { font-size: 1.8rem; line-height: 1; }
+    .avatar-btn .av-name { font-size: 0.72rem; }
+    .avatar-btn.selected {
+      background: #eff6ff;
+      border-color: #3b82f6;
+      box-shadow: 0 4px 0 #2563eb;
+      color: #1d4ed8;
+    }
+
+    /* Recent Students Chips */
+    .recent-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .recent-chip {
+      padding: 7px 12px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .recent-chip:hover {
+      background: #eff6ff;
+      border-color: #3b82f6;
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-size: 0.86rem;
+      font-weight: 700;
+      min-height: 1.2em;
+      text-align: center;
+    }
+
+    /* Dashboard Top Student Bar */
+    .student-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #eff6ff, #f0fdf4);
+      padding: 10px 14px;
+      border-radius: 22px;
+      border: 2px solid #bfdbfe;
+    }
+
+    .student-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .student-av-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2px solid #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+    }
+
+    .id-pill {
+      background: #1e3a8a;
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: none;
+      font-family: inherit;
+    }
+
+    .id-pill:hover { background: #1d4ed8; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Cloud / Local Sync Status Pill */
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: help;
+      border: 1.5px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .sync-pill.cloud {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+
+    .sync-pill.local {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .section-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #334155;
+      margin: 0 0 6px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Class Selector Pills */
+    .class-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .class-btn {
+      padding: 8px 4px;
+      border-radius: 14px;
+      background: #f1f5f9;
+      color: #334155;
+      box-shadow: 0 4px 0 #cbd5e1;
+      font-size: 0.9rem;
+    }
+
+    .class-btn.selected {
+      background: linear-gradient(180deg, #42a5f5 0%, #1e88e5 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 #1565c0;
+    }
+
+    /* Subject Selector */
+    .subject-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .subject-btn {
+      padding: 10px 6px;
+      border-radius: 16px;
+      flex-direction: column;
+      gap: 4px;
+      background: #f8fafc;
+      color: #1e293b;
+      box-shadow: 0 4px 0 #cbd5e1;
+    }
+
+    .subject-btn .sub-icon { font-size: 1.5rem; line-height: 1; }
+    .subject-btn .sub-name { font-size: 0.8rem; text-align: center; line-height: 1.1; }
+
+    .subject-btn.selected { color: #fff; }
+    .subject-btn[data-sub="math"].selected { background: linear-gradient(180deg, #ff7043, #e64a19); box-shadow: 0 4px 0 #bf360c; }
+    .subject-btn[data-sub="english"].selected { background: linear-gradient(180deg, #ab47bc, #8e24aa); box-shadow: 0 4px 0 #6a1b9a; }
+    .subject-btn[data-sub="evs"].selected { background: linear-gradient(180deg, #66bb6a, #43a047); box-shadow: 0 4px 0 #2e7d32; }
+    .subject-btn[data-sub="hindi"].selected { background: linear-gradient(180deg, #ec407a, #d81b60); box-shadow: 0 4px 0 #ad1457; }
+    .subject-btn[data-sub="gk"].selected { background: linear-gradient(180deg, #26c6da, #00acc1); box-shadow: 0 4px 0 #00838f; }
+
+    /* Levels 1-10 Adventure Map */
+    .map-container {
+      background: linear-gradient(180deg, #e0f2fe 0%, #dcfce7 100%);
+      border: 3px solid #bae6fd;
+      border-radius: 24px;
+      padding: 14px;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px 10px;
+    }
+
+    .level-node {
+      padding: 10px 6px;
+      border-radius: 20px;
+      flex-direction: column;
+      gap: 3px;
+      position: relative;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      color: #1e293b;
+      box-shadow: 0 5px 0 #cbd5e1;
+      border: 2.5px solid #cbd5e1;
+    }
+
+    .level-node.unlocked {
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+      border-color: #eab308;
+      color: #713f12;
+      box-shadow: 0 5px 0 #ca8a04;
+    }
+
+    .level-node.completed {
+      background: linear-gradient(180deg, #86efac 0%, #22c55e 100%);
+      border-color: #16a34a;
+      color: #ffffff;
+      box-shadow: 0 5px 0 #15803d;
+    }
+
+    .level-node.locked {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+      color: #64748b;
+      box-shadow: 0 4px 0 #94a3b8;
+      opacity: 0.78;
+    }
+
+    .lvl-num { font-size: 1.25rem; font-weight: 800; line-height: 1; }
+    .lvl-lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.9; }
+    .lvl-stars { font-size: 0.85rem; line-height: 1; margin-top: 2px; }
+
+    /* Parent/Teacher Unlock Toggle */
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 5px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .toggle-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
+    /* Gameplay HUD Overlay */
+    #hudOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 14px 12px;
+    }
+
+    #hudOverlay.hidden { display: none; }
+
+    .hud-top {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.93);
+      padding: 6px 11px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.12);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hud-btn-sm {
+      padding: 6px 11px;
+      font-size: 0.88rem;
+      border-radius: 14px;
+    }
+
+    .question-banner {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 22px;
+      padding: 11px 18px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14), 0 0 0 4px rgba(255, 213, 79, 0.9);
+      pointer-events: auto;
+    }
+
+    .question-text {
+      margin: 0;
+      font-size: clamp(1.08rem, 2.7vw, 1.5rem);
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .question-subhint {
+      margin: 3px 0 0;
+      font-size: 0.78rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    /* Feedback Toast */
+    #feedbackToast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px) scale(0.95);
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.97);
+      color: #1e293b;
+      padding: 10px 20px;
+      border-radius: 18px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      border: 3px solid #4caf50;
+      max-width: 90vw;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+    }
+
+    #feedbackToast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    #feedbackToast.error {
+      border-color: #ff7043;
+      color: #bf360c;
+    }
+
+    /* Mobile / Touch Controls */
+    .touch-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      pointer-events: none;
+    }
+
+    .touch-group {
+      display: flex;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .touch-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.88);
+      color: #1e293b;
+      font-size: 1.4rem;
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.2);
+      border: 2px solid #ffffff;
+    }
+
+    .touch-btn.jump-btn {
+      width: 72px;
+      background: linear-gradient(180deg, #ffca28, #ffb300);
+      color: #5d4037;
+      box-shadow: 0 5px 0 #e65100;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    /* Modals (ID Card, Result, Trophy Room) */
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 30px;
+      padding: 22px 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28), 0 0 0 5px rgba(255, 213, 79, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .id-card-box {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .id-code-big {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 6px 18px;
+      border-radius: 14px;
+      border: 2px dashed rgba(255, 255, 255, 0.6);
+    }
+
+    .stars-row {
+      font-size: 2.8rem;
+      letter-spacing: 6px;
+      line-height: 1;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: #f1f5f9;
+      border-radius: 16px;
+      padding: 10px;
+    }
+
+    .stat-val { font-size: 1.35rem; font-weight: 800; color: #1e3a8a; }
+    .stat-lbl { font-size: 0.76rem; color: #64748b; font-weight: 700; }
+
+    .trophy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      text-align: left;
+    }
+
+    .trophy-item {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .trophy-item.earned {
+      background: linear-gradient(180deg, #fffde7, #fff8e1);
+      border-color: #ffd54f;
+    }
+
+    @media (max-width: 640px) {
+      .main-card { padding: 14px; border-radius: 24px; gap: 10px; }
+      .subject-grid { grid-template-columns: repeat(3, 1fr); }
+      .level-grid { grid-template-columns: repeat(5, 1fr); gap: 8px 6px; }
+      .lvl-num { font-size: 1.05rem; }
+      .lvl-stars { font-size: 0.72rem; }
+      .hud-pill { padding: 4px 8px; font-size: 0.82rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Fullscreen Animated 2D Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 1. STUDENT LOGIN / PROFILE SCREEN -->
+    <div id="loginScreen" class="screen">
+      <div class="main-card login-card">
+        <div class="logo-wrap" style="justify-content:center;">
+          <div class="logo-badge">🦉</div>
+          <div>
+            <h1 class="logo-title">VidyaQuest</h1>
+            <p class="logo-sub">CBSE 2D Adventure • Class 1 to 5</p>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:center;">
+          <span id="loginSyncPill" class="sync-pill local" title="Paste your free Firebase config at the top of the script to enable cross-device Student ID sync.">💾 Local Device Mode</span>
+        </div>
+
+        <div class="tab-bar">
+          <button id="tabNew" class="tab-btn active">✨ New Student</button>
+          <button id="tabLogin" class="tab-btn">🔑 Student Login</button>
+        </div>
+
+        <!-- TAB A: NEW STUDENT -->
+        <div id="panelNew" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="form-group">
+            <label class="form-label" for="inputName">👧🏽👦🏽 Student Name</label>
+            <input id="inputName" class="text-input" type="text" maxlength="20" placeholder="Enter your name (e.g. Aarav)" />
+          </div>
+
+          <div class="form-group">
+            <span class="form-label">🐾 Choose Your Avatar</span>
+            <div class="avatar-grid" id="avatarPicker">
+              <button type="button" class="btn-3d avatar-btn selected" data-avatar="owl"><span class="av-emoji">🦉</span><span class="av-name">Owl</span></button>
+              <button type="button" class="btn-3d avatar-btn" data-avatar="fox"><span class="av-emoji">🦊</span><span class="av-name">Fox</span></button>
+              <button type="button" class="btn-3d avatar-btn" data-avatar="panda"><span class="av-emoji">🐼</span><span class="av-name">Panda</span></button>
+              <button type="button" class="btn-3d avatar-btn" data-avatar="tiger"><span class="av-emoji">🐯</span><span class="av-name">Tiger</span></button>
+              <button type="button" class="btn-3d avatar-btn" data-avatar="bunny"><span class="av-emoji">🐰</span><span class="av-name">Bunny</span></button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <span class="form-label">🎒 Select Your Class</span>
+            <div class="class-grid" id="loginClassPicker">
+              <button type="button" class="btn-3d class-btn selected" data-class="1">Class 1</button>
+              <button type="button" class="btn-3d class-btn" data-class="2">Class 2</button>
+              <button type="button" class="btn-3d class-btn" data-class="3">Class 3</button>
+              <button type="button" class="btn-3d class-btn" data-class="4">Class 4</button>
+              <button type="button" class="btn-3d class-btn" data-class="5">Class 5</button>
+            </div>
+          </div>
+
+          <div id="newError" class="error-msg"></div>
+
+          <button id="btnCreateStudent" class="btn-3d btn-green" style="padding:14px; font-size:1.1rem;">
+            🚀 Generate My Student ID & Start
+          </button>
+        </div>
+
+        <!-- TAB B: EXISTING STUDENT LOGIN -->
+        <div id="panelLogin" style="display:none; flex-direction:column; gap:12px;">
+          <div class="form-group">
+            <label class="form-label" for="inputStudentId">🪪 Enter Your Unique Student ID</label>
+            <input id="inputStudentId" class="text-input" type="text" maxlength="10" placeholder="e.g. VQ-4829" style="text-transform:uppercase; letter-spacing:1.5px; text-align:center;" />
+          </div>
+
+          <div id="loginError" class="error-msg"></div>
+
+          <button id="btnLoginStudent" class="btn-3d btn-blue" style="padding:14px; font-size:1.1rem;">
+            🔓 Load My Progress & Play
+          </button>
+
+          <div id="recentSection" style="display:none; margin-top:4px;">
+            <span class="form-label">⚡ Recent Students on this Device</span>
+            <div class="recent-wrap" id="recentList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. CELEBRATORY NEW STUDENT ID CARD MODAL -->
+    <div id="idCardModal" class="screen hidden">
+      <div class="modal-card">
+        <h2 style="margin:0; color:#1e3a8a; font-size:1.7rem;">🎉 Welcome to VidyaQuest!</h2>
+        <p style="margin:0; color:#475569; font-weight:600; font-size:0.95rem;">
+          Save your Unique Student ID to keep your stars & levels safe!
+        </p>
+        <div class="id-card-box">
+          <div id="cardAvatar" style="font-size:3rem; line-height:1;">🦉</div>
+          <div id="cardName" style="font-size:1.3rem; font-weight:800;">Student Name</div>
+          <div class="id-code-big" id="cardStudentId">VQ-1042</div>
+          <button id="btnCopyCardId" class="btn-3d btn-yellow" style="padding:8px 18px; font-size:0.95rem; margin-top:4px;">
+            📋 Copy My Student ID
+          </button>
+        </div>
+        <button id="btnContinueAfterId" class="btn-3d btn-green" style="padding:14px; font-size:1.15rem;">
+          🗺️ Go to Adventure Map!
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. MAIN DASHBOARD & LEVELS 1-10 MAP SCREEN -->
+    <div id="homeScreen" class="screen hidden">
+      <div class="main-card">
+        <!-- Logged-in Student Bar -->
+        <div class="student-nav">
+          <div class="student-info">
+            <div class="student-av-badge" id="navAvatar">🦉</div>
+            <div>
+              <div style="font-weight:800; font-size:1.05rem; color:#0f172a;" id="navName">Student</div>
+              <button class="id-pill" id="navIdBadge" title="Click to Copy Student ID">
+                <span id="navIdText">VQ-0000</span> 📋
+              </button>
+            </div>
+          </div>
+          <div class="nav-actions">
+            <span id="navSyncPill" class="sync-pill local" title="Paste your free Firebase config at the top of the script to enable cross-device Student ID sync.">💾 Local Device Mode</span>
+            <button id="btnTrophies" class="btn-3d btn-yellow" style="padding:8px 13px; font-size:0.95rem;">
+              🏆 <span id="homeTotalStars">0</span> ⭐
+            </button>
+            <button id="btnSoundHome" class="btn-3d btn-white" style="padding:8px 12px; font-size:0.95rem;">🔊</button>
+            <button id="btnSwitchStudent" class="btn-3d btn-white" style="padding:8px 12px; font-size:0.86rem;">
+              🔄 Switch
+            </button>
+          </div>
+        </div>
+
+        <!-- Class Selector -->
+        <div>
+          <div class="section-label"><span>🎒 Choose Class</span></div>
+          <div class="class-grid" id="classSelector">
+            <button class="btn-3d class-btn selected" data-class="1">Class 1</button>
+            <button class="btn-3d class-btn" data-class="2">Class 2</button>
+            <button class="btn-3d class-btn" data-class="3">Class 3</button>
+            <button class="btn-3d class-btn" data-class="4">Class 4</button>
+            <button class="btn-3d class-btn" data-class="5">Class 5</button>
+          </div>
+        </div>
+
+        <!-- Subject Selector -->
+        <div>
+          <div class="section-label"><span>🌈 Choose Subject</span></div>
+          <div class="subject-grid" id="subjectSelector">
+            <button class="btn-3d subject-btn selected" data-sub="math">
+              <span class="sub-icon">🧮</span><span class="sub-name">Maths</span>
+            </button>
+            <button class="btn-3d subject-btn" data-sub="english">
+              <span class="sub-icon">📚</span><span class="sub-name">English</span>
+            </button>
+            <button class="btn-3d subject-btn" data-sub="evs">
+              <span class="sub-icon">🌿</span><span class="sub-name">EVS / Sci</span>
+            </button>
+            <button class="btn-3d subject-btn" data-sub="hindi">
+              <span class="sub-icon">🪷</span><span class="sub-name">हिन्दी</span>
+            </button>
+            <button class="btn-3d subject-btn" data-sub="gk">
+              <span class="sub-icon">🌍</span><span class="sub-name">GK</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Levels 1-10 Adventure Map -->
+        <div class="map-container">
+          <div class="section-label" style="margin-bottom:10px;">
+            <span id="mapHeading">🗺️ Levels 1 to 10 — Class 1 Maths</span>
+            <label class="toggle-label">
+              <input type="checkbox" id="toggleUnlockAll" />
+              🔓 Unlock All (Parent/Teacher)
+            </label>
+          </div>
+          <div class="level-grid" id="levelGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. GAMEPLAY HUD OVERLAY -->
+    <div id="hudOverlay" class="hidden">
+      <div class="hud-top">
+        <div class="hud-bar">
+          <div class="hud-group">
+            <button id="btnHomeHud" class="btn-3d btn-white hud-btn-sm">🗺️ Map</button>
+            <div class="hud-pill" id="hudClassSub">Class 1 • Math • Lvl 1</div>
+            <div class="hud-pill" id="hudProgress">Q 1 / 5</div>
+          </div>
+          <div class="hud-group">
+            <div class="hud-pill" id="hudHearts">❤️❤️❤️</div>
+            <div class="hud-pill" id="hudStars">⭐ 0</div>
+            <button id="btnSoundHud" class="btn-3d btn-white hud-btn-sm">🔊</button>
+          </div>
+        </div>
+
+        <div class="question-banner">
+          <h2 class="question-text" id="questionText">Loading question...</h2>
+          <p class="question-subhint">Tap the right balloon OR use ⬅️ ➡️ + Space to jump!</p>
+        </div>
+      </div>
+
+      <!-- On-screen Touch Controls -->
+      <div class="touch-controls">
+        <div class="touch-group">
+          <button id="btnLeft" class="btn-3d touch-btn" aria-label="Move Left">⬅️</button>
+          <button id="btnRight" class="btn-3d touch-btn" aria-label="Move Right">➡️</button>
+        </div>
+        <div class="touch-group">
+          <button id="btnJump" class="btn-3d touch-btn jump-btn" aria-label="Jump">JUMP</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. LEVEL COMPLETE MODAL -->
+    <div id="resultScreen" class="screen hidden">
+      <div class="modal-card">
+        <h2 id="resultTitle" style="margin:0; font-size:1.9rem; color:#1e3a8a;">🎉 Level Complete!</h2>
+        <div class="stars-row" id="resultStars">⭐⭐⭐</div>
+        <div id="resultSubtext" style="font-weight:700; color:#15803d; font-size:1rem;">Level 2 Unlocked!</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="resScore">50</div>
+            <div class="stat-lbl">Stars Earned</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="resCorrect">5 / 5</div>
+            <div class="stat-lbl">Correct</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="resTotal">120</div>
+            <div class="stat-lbl">Total Stars</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:4px;">
+          <button id="btnNextLevel" class="btn-3d btn-green" style="padding:13px 20px; font-size:1.05rem; flex:1;">
+            ➡️ Next Level
+          </button>
+          <button id="btnReplayLevel" class="btn-3d btn-orange" style="padding:13px 18px; font-size:1.05rem;">
+            🔄 Replay
+          </button>
+          <button id="btnBackToMap" class="btn-3d btn-blue" style="padding:13px 18px; font-size:1.05rem;">
+            🗺️ Map
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. TROPHY ROOM MODAL -->
+    <div id="trophyScreen" class="screen hidden">
+      <div class="modal-card" style="max-width: 680px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 style="margin:0; font-size:1.6rem; color:#1e3a8a;">🏆 Trophy Room</h2>
+          <button id="btnCloseTrophy" class="btn-3d btn-white" style="padding:7px 14px;">✖ Close</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:10px 14px; border-radius:14px; font-weight:700; flex-wrap:wrap; gap:8px;">
+          <span id="trophyStudentLabel">🦉 Student</span>
+          <span>Total Stars: <span id="trophyTotalStars" style="color:#f59e0b;">0 ⭐</span></span>
+        </div>
+        <div class="trophy-grid" id="trophyGrid"></div>
+      </div>
+    </div>
+
+    <!-- Global Toast Notification -->
+    <div id="feedbackToast">Great job!</div>
+  </div>
+
+  <!-- Firebase & Main Application Script -->
+  <script type="module">
+    // =========================================================================
+    // STEP 1: PASTE YOUR FREE FIREBASE CONFIG BELOW FOR CROSS-DEVICE SYNC
+    // Leave apiKey empty ("") to run in Local Mode (or Canvas Preview Cloud).
+    // =========================================================================
+    const CUSTOM_FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /*************************************************************************
+     * 1. FIREBASE INITIALIZATION & 3-TIER STORAGE (Custom -> Preview -> Local)
+     *************************************************************************/
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'vidyaquest-default';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let storageMode = 'local'; // 'custom' | 'preview' | 'local'
+
+    const LS_STUDENTS_KEY = 'vidyaquest_students_v1';
+    const LS_RECENT_KEY = 'vidyaquest_recent_v1';
+
+    function updateSyncPills() {
+      const isCloud = storageMode === 'custom' || storageMode === 'preview';
+      const label = isCloud ? '☁️ Cloud Sync Active' : '💾 Local Device Mode';
+      const tip = isCloud
+        ? 'Student IDs and stars are synced to the cloud across devices!'
+        : 'Progress is saved on this device. Paste your free Firebase config in the code to enable cross-device sync!';
+
+      ['loginSyncPill', 'navSyncPill'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = label;
+        el.title = tip;
+        el.classList.toggle('cloud', isCloud);
+        el.classList.toggle('local', !isCloud);
+      });
+    }
+
+    function readLocalMap() {
+      try {
+        const raw = window.localStorage.getItem(LS_STUDENTS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function writeLocalMap(map) {
+      try {
+        window.localStorage.setItem(LS_STUDENTS_KEY, JSON.stringify(map));
+      } catch (e) { /* ignore storage quota/iframe restrictions */ }
+    }
+
+    async function initFirebase() {
+      try {
+        const hasCustom = !!(CUSTOM_FIREBASE_CONFIG && CUSTOM_FIREBASE_CONFIG.apiKey && CUSTOM_FIREBASE_CONFIG.apiKey.trim());
+        const hasPreview = typeof __firebase_config !== 'undefined' && __firebase_config;
+
+        if (hasCustom) {
+          const app = initializeApp(CUSTOM_FIREBASE_CONFIG);
+          auth = getAuth(app);
+          db = getFirestore(app);
+          await signInAnonymously(auth);
+          currentUser = auth.currentUser;
+          if (db && currentUser) storageMode = 'custom';
+        } else if (hasPreview) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          currentUser = auth.currentUser;
+          if (db && currentUser) storageMode = 'preview';
+        } else {
+          storageMode = 'local';
+        }
+      } catch (err) {
+        storageMode = 'local';
+      }
+      updateSyncPills();
+      await loadRecentStudents();
+    }
+
+    // In-memory cache + localStorage fallback
+    const memoryStudents = new Map();
+    let recentStudents = [];
+
+    function studentDocRef(studentId) {
+      if (storageMode === 'custom') {
+        return doc(db, 'vidyaquest_students', studentId);
+      }
+      return doc(db, 'artifacts', appId, 'public', 'data', 'students', studentId);
+    }
+
+    function recentDocRef() {
+      return doc(db, 'artifacts', appId, 'users', currentUser.uid, 'device', 'recent');
+    }
+
+    async function fetchStudentFromDB(studentId) {
+      const cleanId = studentId.trim().toUpperCase();
+      if ((storageMode === 'custom' || storageMode === 'preview') && currentUser) {
+        try {
+          const snap = await getDoc(studentDocRef(cleanId));
+          if (snap.exists()) return snap.data();
+        } catch (e) { /* fall back gracefully */ }
+      }
+      const localMap = readLocalMap();
+      if (localMap[cleanId]) return localMap[cleanId];
+      return memoryStudents.get(cleanId) || null;
+    }
+
+    async function saveStudentToDB(profile) {
+      memoryStudents.set(profile.studentId, profile);
+      const localMap = readLocalMap();
+      localMap[profile.studentId] = profile;
+      writeLocalMap(localMap);
+
+      if ((storageMode === 'custom' || storageMode === 'preview') && currentUser) {
+        try {
+          await setDoc(studentDocRef(profile.studentId), profile, { merge: true });
+        } catch (e) { /* local copy already saved */ }
+      }
+    }
+
+    async function loadRecentStudents() {
+      if (storageMode === 'preview' && currentUser) {
+        try {
+          const snap = await getDoc(recentDocRef());
+          if (snap.exists() && Array.isArray(snap.data().list)) {
+            recentStudents = snap.data().list;
+          }
+        } catch (e) { /* ignore */ }
+      } else {
+        try {
+          const raw = window.localStorage.getItem(LS_RECENT_KEY);
+          if (raw) recentStudents = JSON.parse(raw);
+        } catch (e) { /* ignore */ }
+      }
+      renderRecentChips();
+    }
+
+    async function addRecentStudent(profile) {
+      recentStudents = recentStudents.filter(s => s.studentId !== profile.studentId);
+      recentStudents.unshift({
+        studentId: profile.studentId,
+        name: profile.name,
+        avatar: profile.avatar
+      });
+      recentStudents = recentStudents.slice(0, 6);
+      renderRecentChips();
+
+      try {
+        window.localStorage.setItem(LS_RECENT_KEY, JSON.stringify(recentStudents));
+      } catch (e) { /* ignore */ }
+
+      if (storageMode === 'preview' && currentUser) {
+        try {
+          await setDoc(recentDocRef(), { list: recentStudents });
+        } catch (e) { /* ignore */ }
+      }
+    }
+
+    /*************************************************************************
+     * 2. SOUND ENGINE (Synthesized Web Audio API)
+     *************************************************************************/
+    const SoundFX = (() => {
+      let audioCtx = null;
+      let enabled = true;
+
+      function init() {
+        if (!audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) audioCtx = new AudioCtx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      }
+
+      function playTone(freq, type, duration, vol = 0.14, slideTo = null, delay = 0) {
+        if (!enabled) return;
+        try {
+          init();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) { /* ignore */ }
+      }
+
+      return {
+        get enabled() { return enabled; },
+        toggle() {
+          enabled = !enabled;
+          if (enabled) this.pop();
+          return enabled;
+        },
+        pop() { playTone(520, 'sine', 0.08, 0.12, 760); },
+        jump() { playTone(260, 'triangle', 0.18, 0.14, 580); },
+        correct() {
+          playTone(523.25, 'sine', 0.13, 0.15, null, 0);
+          playTone(659.25, 'sine', 0.13, 0.15, null, 0.08);
+          playTone(783.99, 'sine', 0.2, 0.16, null, 0.16);
+          playTone(1046.5, 'triangle', 0.28, 0.15, null, 0.24);
+        },
+        wrong() {
+          playTone(230, 'sawtooth', 0.15, 0.09, 145, 0);
+          playTone(175, 'sawtooth', 0.18, 0.08, 115, 0.11);
+        },
+        fanfare() {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const times = [0, 0.1, 0.2, 0.32, 0.45, 0.56];
+          notes.forEach((n, i) => playTone(n, 'triangle', 0.2, 0.15, null, times[i]));
+        }
+      };
+    })();
+
+    /*************************************************************************
+     * 3. METADATA, AVATARS & SKY THEMES (Levels 1-10)
+     *************************************************************************/
+    const AVATARS = {
+      owl: { emoji: '🦉', name: 'Owl', body: '#7c3aed', belly: '#fef3c7', ear: '#6d28d9' },
+      fox: { emoji: '🦊', name: 'Fox', body: '#ea580c', belly: '#ffedd5', ear: '#9a3412' },
+      panda: { emoji: '🐼', name: 'Panda', body: '#f8fafc', belly: '#e2e8f0', ear: '#0f172a' },
+      tiger: { emoji: '🐯', name: 'Tiger', body: '#f59e0b', belly: '#fef3c7', ear: '#b45309' },
+      bunny: { emoji: '🐰', name: 'Bunny', body: '#f472b6', belly: '#fce7f3', ear: '#db2777' }
+    };
+
+    const SUBJECT_META = {
+      math: { name: 'Mathematics', short: 'Maths', icon: '🧮' },
+      english: { name: 'English', short: 'English', icon: '📚' },
+      evs: { name: 'EVS / Science', short: 'EVS/Sci', icon: '🌿' },
+      hindi: { name: 'हिन्दी', short: 'Hindi', icon: '🪷' },
+      gk: { name: 'General Knowledge', short: 'GK', icon: '🌍' }
+    };
+
+    const SKY_THEMES = [
+      { name: 'Morning Meadow', top: '#38bdf8', mid: '#bae6fd', bot: '#dcfce7', hill: '#86efac', grass: '#4ade80', sun: '#fde047', stars: false },
+      { name: 'Sunny Park', top: '#0ea5e9', mid: '#7dd3fc', bot: '#fef9c3', hill: '#4ade80', grass: '#22c55e', sun: '#facc15', stars: false },
+      { name: 'Golden Afternoon', top: '#fb923c', mid: '#fdba74', bot: '#fef08a', hill: '#84cc16', grass: '#65a30d', sun: '#fef08a', stars: false },
+      { name: 'Twilight Stars', top: '#1e1b4b', mid: '#4338ca', bot: '#818cf8', hill: '#15803d', grass: '#166534', sun: '#e2e8f0', stars: true },
+      { name: 'Rainbow Sky', top: '#ec4899', mid: '#a855f7', bot: '#38bdf8', hill: '#34d399', grass: '#10b981', sun: '#fde047', stars: true }
+    ];
+
+    function getThemeForLevel(lvl) {
+      return SKY_THEMES[Math.min(4, Math.floor((lvl - 1) / 2))];
+    }
+
+    /*************************************************************************
+     * 4. PROCEDURAL CBSE MATH GENERATOR + RICH CBSE QUESTION BANK
+     *************************************************************************/
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function makeNumericOptions(correct, spread = 5, suffix = '') {
+      const set = new Set([correct]);
+      let guard = 0;
+      while (set.size < 4 && guard < 40) {
+        guard++;
+        const delta = randInt(-spread, spread);
+        const cand = correct + delta;
+        if (cand >= 0 && cand !== correct) set.add(cand);
+      }
+      while (set.size < 4) set.add(correct + set.size + 1);
+      const arr = Array.from(set).sort(() => Math.random() - 0.5);
+      return {
+        options: arr.map(v => `${v}${suffix}`),
+        ans: arr.indexOf(correct)
+      };
+    }
+
+    function generateMathQuestion(cls, lvl) {
+      const scale = Math.ceil(lvl / 2); // 1 to 5
+      if (cls === 1) {
+        const type = randInt(1, 3);
+        if (type === 1) {
+          const a = randInt(1, 5 + lvl);
+          const b = randInt(1, 4 + lvl);
+          const ans = a + b;
+          const opt = makeNumericOptions(ans, 4);
+          return { q: `What is ${a} + ${b}?`, ...opt, fact: `${a} + ${b} = ${ans}! Great counting!` };
+        } else if (type === 2) {
+          const a = randInt(5 + lvl, 10 + lvl * 2);
+          const b = randInt(1, Math.min(a - 1, 4 + lvl));
+          const ans = a - b;
+          const opt = makeNumericOptions(ans, 4);
+          return { q: `What is ${a} - ${b}?`, ...opt, fact: `${a} minus ${b} equals ${ans}!` };
+        } else {
+          const n = randInt(5, 20 + lvl * 5);
+          const ans = n + 1;
+          const opt = makeNumericOptions(ans, 3);
+          return { q: `Which number comes right after ${n}?`, ...opt, fact: `${ans} comes right after ${n}!` };
+        }
+      } else if (cls === 2) {
+        const type = randInt(1, 3);
+        if (type === 1) {
+          const a = randInt(10, 20 + lvl * 5);
+          const b = randInt(5, 10 + lvl * 3);
+          const ans = a + b;
+          const opt = makeNumericOptions(ans, 6);
+          return { q: `What is ${a} + ${b}?`, ...opt, fact: `Adding tens and ones gives ${ans}!` };
+        } else if (type === 2) {
+          const a = randInt(2, 5);
+          const b = randInt(2, 4 + scale);
+          const ans = a * b;
+          const opt = makeNumericOptions(ans, 5);
+          return { q: `What is ${a} × ${b}?`, ...opt, fact: `${a} groups of ${b} make ${ans}!` };
+        } else {
+          const tens = randInt(2, 9);
+          const ones = randInt(1, 9);
+          const ans = tens * 10;
+          const opt = makeNumericOptions(ans, 20);
+          return { q: `What is the place value of ${tens} in ${tens}${ones}?`, ...opt, fact: `${tens} is in the tens place, so its value is ${ans}!` };
+        }
+      } else if (cls === 3) {
+        const type = randInt(1, 3);
+        if (type === 1) {
+          const a = randInt(3, 6 + scale);
+          const b = randInt(3, 9);
+          const ans = a * b;
+          const opt = makeNumericOptions(ans, 8);
+          return { q: `What is ${a} × ${b}?`, ...opt, fact: `${a} times ${b} equals ${ans}!` };
+        } else if (type === 2) {
+          const b = randInt(2, 5 + Math.floor(lvl / 3));
+          const ans = randInt(3, 10);
+          const a = b * ans;
+          const opt = makeNumericOptions(ans, 4);
+          return { q: `What is ${a} ÷ ${b}?`, ...opt, fact: `Since ${b} × ${ans} = ${a}, ${a} ÷ ${b} = ${ans}!` };
+        } else {
+          const m = randInt(2, 5 + scale);
+          const ans = m * 100;
+          const opt = makeNumericOptions(ans, 100, ' cm');
+          return { q: `How many cm are in ${m} meters?`, ...opt, fact: `1 meter = 100 cm, so ${m} m = ${ans} cm!` };
+        }
+      } else if (cls === 4) {
+        const type = randInt(1, 3);
+        if (type === 1) {
+          const s = randInt(4, 10 + scale * 2);
+          const ans = s * 4;
+          const opt = makeNumericOptions(ans, 8, ' cm');
+          return { q: `Perimeter of a square with side ${s} cm?`, ...opt, fact: `Perimeter = 4 × side = 4 × ${s} = ${ans} cm!` };
+        } else if (type === 2) {
+          const a = randInt(12, 18 + lvl);
+          const b = randInt(4, 9);
+          const ans = a * b;
+          const opt = makeNumericOptions(ans, 12);
+          return { q: `What is ${a} × ${b}?`, ...opt, fact: `${a} × ${b} = ${ans}!` };
+        } else {
+          const kg = randInt(2, 4 + scale);
+          const ans = kg * 1000;
+          const opt = makeNumericOptions(ans, 500, ' g');
+          return { q: `How many grams are in ${kg} kg?`, ...opt, fact: `1 kg = 1000 g, so ${kg} kg = ${ans} g!` };
+        }
+      } else {
+        // Class 5
+        const type = randInt(1, 3);
+        if (type === 1) {
+          const pct = [10, 20, 25, 50][randInt(0, 3)];
+          const base = randInt(2, 6 + scale) * 20;
+          const ans = (pct * base) / 100;
+          const opt = makeNumericOptions(ans, 10);
+          return { q: `What is ${pct}% of ${base}?`, ...opt, fact: `${pct}% of ${base} equals ${ans}!` };
+        } else if (type === 2) {
+          const l = randInt(5, 10 + scale);
+          const w = randInt(4, 9);
+          const ans = l * w;
+          const opt = makeNumericOptions(ans, 10, ' sq m');
+          return { q: `Area of a rectangle ${l} m × ${w} m?`, ...opt, fact: `Area = Length × Breadth = ${l} × ${w} = ${ans} sq m!` };
+        } else {
+          const a = randInt(10, 20 + lvl * 2);
+          const b = a + 4;
+          const c = a + 8;
+          const ans = b;
+          const opt = makeNumericOptions(ans, 5);
+          return { q: `What is the average of ${a}, ${b}, and ${c}?`, ...opt, fact: `Sum ÷ 3 = ${a + b + c} ÷ 3 = ${ans}!` };
+        }
+      }
+    }
+
+    const QUESTION_BANK = {
+      1: {
+        english: [
+          { q: "Which letter is a vowel?", options: ["B", "E", "M", "T"], ans: 1, fact: "A, E, I, O, U are the 5 vowels!" },
+          { q: "Which word rhymes with 'CAT'?", options: ["DOG", "HAT", "SUN", "PEN"], ans: 1, fact: "Cat and Hat both end with '-at'!" },
+          { q: "Plural of 'Book' is:", options: ["Bookes", "Books", "Book", "Bookies"], ans: 1, fact: "We add 's' to make most naming words plural!" },
+          { q: "Opposite of 'BIG' is:", options: ["Tall", "Small", "Fast", "Hot"], ans: 1, fact: "Small is the opposite of Big!" },
+          { q: "Fill in: ___ apple a day.", options: ["A", "An", "The", "In"], ans: 1, fact: "We use 'An' before vowel sounds!" },
+          { q: "Which word is a naming word (Noun)?", options: ["Run", "Happy", "Ball", "Jump"], ans: 2, fact: "Ball is the name of a thing!" },
+          { q: "Which word rhymes with 'SUN'?", options: ["FUN", "CAR", "BOX", "CUP"], ans: 0, fact: "Sun and Fun rhyme together!" },
+          { q: "Opposite of 'DAY' is:", options: ["Morning", "Night", "Noon", "Light"], ans: 1, fact: "Night is the opposite of Day!" }
+        ],
+        evs: [
+          { q: "Which body part helps us hear?", options: ["Eyes", "Nose", "Ears", "Hands"], ans: 2, fact: "Our ears help us hear sounds and music!" },
+          { q: "Which animal gives us milk?", options: ["Lion", "Cow", "Crow", "Snake"], ans: 1, fact: "Cows and buffaloes give us healthy milk!" },
+          { q: "Where do birds build their homes?", options: ["Den", "Nest", "Burrow", "Kennel"], ans: 1, fact: "Birds build cozy nests on trees!" },
+          { q: "Which of these is a healthy fruit?", options: ["Mango", "Chips", "Candy", "Soda"], ans: 0, fact: "Mango is the King of Fruits!" },
+          { q: "When do we see the Sun?", options: ["Night", "Daytime", "Midnight", "Never"], ans: 1, fact: "The Sun shines brightly during the day!" },
+          { q: "How many sense organs do we have?", options: ["3", "4", "5", "6"], ans: 2, fact: "Eyes, ears, nose, tongue, and skin are our 5 sense organs!" },
+          { q: "Which body part helps us smell?", options: ["Eyes", "Nose", "Legs", "Teeth"], ans: 1, fact: "Our nose helps us smell flowers and food!" },
+          { q: "Where does a fish live?", options: ["Tree", "Water", "Desert", "Sky"], ans: 1, fact: "Fish breathe and swim in water!" }
+        ],
+        hindi: [
+          { q: "इनमें से कौन-सा 'स्वर' है?", options: ["क", "अ", "म", "न"], ans: 1, fact: "'अ' हिंदी वर्णमाला का पहला स्वर है!" },
+          { q: "'फलों का राजा' किसे कहते हैं?", options: ["सेब", "केला", "आम", "अंगूर"], ans: 2, fact: "आम को फलों का राजा कहा जाता है!" },
+          { q: "कमल का फूल किस रंग का होता है?", options: ["गुलाबी", "काला", "भूरा", "हरा"], ans: 0, fact: "कमल गुलाबी रंग का होता है और हमारा राष्ट्रीय फूल है!" },
+          { q: "इनमें से कौन-सा जानवर जंगल का राजा है?", options: ["बिल्ली", "शेर", "चूहा", "गाय"], ans: 1, fact: "शेर को जंगल का राजा कहते हैं!" },
+          { q: "'आ' की मात्रा वाला शब्द चुनें:", options: ["कल", "आम", "कमल", "नमन"], ans: 1, fact: "'आम' शब्द में 'आ' की ध्वनि है!" },
+          { q: "हमें रोशनी और गर्मी कौन देता है?", options: ["चाँद", "सूरज", "बादल", "पेड़"], ans: 1, fact: "सूरज हमें रोशनी और गर्मी देता है!" },
+          { q: "आसमान में रात को क्या चमकता है?", options: ["सूरज", "चाँद", "पेड़", "नदी"], ans: 1, fact: "रात को आकाश में चाँद और तारे चमकते हैं!" },
+          { q: "इनमें से कौन-सा पक्षी उड़ सकता है?", options: ["गाय", "तोता", "हाथी", "बकरी"], ans: 1, fact: "तोता एक सुंदर हरा पक्षी है!" }
+        ],
+        gk: [
+          { q: "What is the National Bird of India?", options: ["Crow", "Peacock", "Parrot", "Sparrow"], ans: 1, fact: "The colorful Peacock is India's National Bird!" },
+          { q: "How many colors are in a rainbow?", options: ["5", "6", "7", "8"], ans: 2, fact: "A rainbow has 7 colors: VIBGYOR!" },
+          { q: "Color of the sky on a clear day?", options: ["Green", "Blue", "Red", "Yellow"], ans: 1, fact: "The clear daytime sky looks bright blue!" },
+          { q: "What is the National Flower of India?", options: ["Rose", "Lotus", "Lily", "Marigold"], ans: 1, fact: "The Lotus is India's National Flower!" },
+          { q: "Which traffic light means 'STOP'?", options: ["Green", "Yellow", "Red", "Blue"], ans: 2, fact: "Red means Stop, Yellow Wait, Green Go!" },
+          { q: "How many days are in a week?", options: ["5", "6", "7", "10"], ans: 2, fact: "There are 7 days from Monday to Sunday!" },
+          { q: "Which animal has a long trunk?", options: ["Dog", "Elephant", "Cat", "Rabbit"], ans: 1, fact: "Elephants use their trunks to drink and grab food!" }
+        ]
+      },
+      2: {
+        english: [
+          { q: "Opposite of 'HOT' is:", options: ["Warm", "Cold", "Bright", "Dry"], ans: 1, fact: "Cold is the opposite of Hot!" },
+          { q: "Identify the Proper Noun:", options: ["city", "girl", "Delhi", "river"], ans: 2, fact: "Delhi is a special city name, starting with a capital letter!" },
+          { q: "Choose the Verb: Riya ___ fast.", options: ["blue", "runs", "table", "sweet"], ans: 1, fact: "'Runs' shows an action, so it is a verb!" },
+          { q: "What is the plural of 'Child'?", options: ["Childs", "Children", "Childes", "Childrens"], ans: 1, fact: "'Children' is the special plural of 'Child'!" },
+          { q: "Which word is an Adjective?", options: ["Jump", "Tall", "School", "She"], ans: 1, fact: "'Tall' describes how someone looks!" },
+          { q: "Fill in: The cat is ___ the mat.", options: ["on", "into", "of", "at"], ans: 0, fact: "'On' tells us the position of the cat!" },
+          { q: "Opposite of 'HAPPY' is:", options: ["Glad", "Sad", "Big", "Fast"], ans: 1, fact: "Sad is the opposite of Happy!" }
+        ],
+        evs: [
+          { q: "Which part of a plant makes food?", options: ["Root", "Leaf", "Stem", "Flower"], ans: 1, fact: "Green leaves are the 'kitchen of the plant'!" },
+          { q: "When do we wear woolen clothes?", options: ["Summer", "Winter", "Monsoon", "Spring"], ans: 1, fact: "Woolen clothes keep us warm in Winter!" },
+          { q: "Who delivers letters to our homes?", options: ["Doctor", "Postman", "Tailor", "Baker"], ans: 1, fact: "A postman brings letters and parcels!" },
+          { q: "Which of these is water transport?", options: ["Bus", "Train", "Ship", "Aeroplane"], ans: 2, fact: "Ships and boats sail on water!" },
+          { q: "What do plants need to grow?", options: ["Sunlight & Water", "Toys", "Milk", "Shoes"], ans: 0, fact: "Plants need sunlight, water, air, and soil!" },
+          { q: "Which is a domestic animal?", options: ["Tiger", "Dog", "Fox", "Bear"], ans: 1, fact: "Dogs are friendly domestic animals!" },
+          { q: "Who stitches our clothes?", options: ["Tailor", "Pilot", "Chef", "Barber"], ans: 0, fact: "A tailor stitches clothes using a sewing machine!" }
+        ],
+        hindi: [
+          { q: "'दिन' का विलोम (उल्टा) शब्द क्या है?", options: ["सुबह", "रात", "शाम", "धूप"], ans: 1, fact: "दिन का विलोम शब्द 'रात' होता है!" },
+          { q: "'बड़ा' का विलोम शब्द चुनें:", options: ["लंबा", "छोटा", "मोटा", "ऊँचा"], ans: 1, fact: "बड़ा का उल्टा 'छोटा' होता है!" },
+          { q: "इनमें से कौन-सा शब्द 'सब्ज़ी' है?", options: ["आलू", "केला", "आम", "पपीता"], ans: 0, fact: "आलू एक सब्ज़ी है जो ज़मीन के नीचे उगती है!" },
+          { q: "'लड़का' का स्त्रीलिंग क्या होगा?", options: ["लड़के", "लड़की", "बच्चा", "मित्र"], ans: 1, fact: "लड़का का स्त्रीलिंग 'लड़की' होता है!" },
+          { q: "सप्ताह में कितने दिन होते हैं?", options: ["पाँच", "छह", "सात", "आठ"], ans: 2, fact: "एक सप्ताह में सात (7) दिन होते हैं!" },
+          { q: "सही वर्तनी (शुद्ध शब्द) चुनें:", options: ["सूरज", "सुरज", "सूराज", "सूर्यज"], ans: 0, fact: "'सूरज' सही वर्तनी है!" },
+          { q: "'अच्छा' का विलोम शब्द क्या है?", options: ["सुंदर", "बुरा", "नया", "तेज़"], ans: 1, fact: "अच्छा का विलोम 'बुरा' होता है!" }
+        ],
+        gk: [
+          { q: "Which is the 'Festival of Lights'?", options: ["Holi", "Diwali", "Eid", "Pongal"], ans: 1, fact: "Diwali is celebrated with diyas and lights!" },
+          { q: "National Animal of India?", options: ["Lion", "Elephant", "Royal Bengal Tiger", "Deer"], ans: 2, fact: "The Royal Bengal Tiger is India's National Animal!" },
+          { q: "How many months in a year?", options: ["10", "11", "12", "14"], ans: 2, fact: "There are 12 months from January to December!" },
+          { q: "Who treats us when we are sick?", options: ["Teacher", "Doctor", "Driver", "Chef"], ans: 1, fact: "Doctors and nurses help us get well!" },
+          { q: "What is the capital of India?", options: ["Mumbai", "New Delhi", "Kolkata", "Chennai"], ans: 1, fact: "New Delhi is the capital of India!" },
+          { q: "Which is the 'Festival of Colors'?", options: ["Holi", "Christmas", "Onam", "Baisakhi"], ans: 0, fact: "People play with joyful colors during Holi!" }
+        ]
+      },
+      3: {
+        english: [
+          { q: "Choose the Adjective: 'A bright red dress.'", options: ["A", "bright", "dress", "is"], ans: 1, fact: "'Bright' describes the dress!" },
+          { q: "Past tense of 'Go' is:", options: ["Goed", "Went", "Going", "Gone"], ans: 1, fact: "'Went' is the irregular past tense of 'Go'!" },
+          { q: "Which word is a Verb?", options: ["Quickly", "Swim", "Garden", "Blue"], ans: 1, fact: "'Swim' is an action word!" },
+          { q: "Fill in: ___ are my best friends.", options: ["He", "She", "They", "It"], ans: 2, fact: "We use 'They' for more than one person!" },
+          { q: "Rhyming word for 'LIGHT':", options: ["Late", "Bright", "List", "Lot"], ans: 1, fact: "Light and Bright share the '-ight' sound!" },
+          { q: "Correctly punctuated question:", options: ["where are you", "Where are you?", "Where are you.", "where are you!"], ans: 1, fact: "Questions start with a capital and end with '?'!" }
+        ],
+        evs: [
+          { q: "Ice is which state of matter?", options: ["Solid", "Liquid", "Gas", "Steam"], ans: 0, fact: "Ice is frozen water, which is a solid!" },
+          { q: "Animals that eat ONLY plants:", options: ["Carnivores", "Herbivores", "Omnivores", "Scavengers"], ans: 1, fact: "Cows, deer, and rabbits are herbivores!" },
+          { q: "Which gas do humans breathe in?", options: ["Carbon Dioxide", "Oxygen", "Nitrogen", "Smoke"], ans: 1, fact: "Trees release Oxygen, which we breathe!" },
+          { q: "Water vapor cooling into droplets is:", options: ["Evaporation", "Condensation", "Melting", "Freezing"], ans: 1, fact: "Condensation forms clouds in the sky!" },
+          { q: "Which organ pumps blood?", options: ["Brain", "Lungs", "Heart", "Stomach"], ans: 2, fact: "Your heart beats ~100,000 times a day!" },
+          { q: "Which part absorbs water from soil?", options: ["Leaf", "Root", "Petal", "Seed"], ans: 1, fact: "Roots drink water and minerals from the soil!" }
+        ],
+        hindi: [
+          { q: "इनमें से कौन-सा शब्द 'संज्ञा' है?", options: ["दौड़ना", "हिमालय", "सुंदर", "तेज़"], ans: 1, fact: "हिमालय एक पर्वत का नाम है, इसलिए यह संज्ञा है!" },
+          { q: "'किताब' का बहुवचन क्या होगा?", options: ["किताबों", "किताबें", "किताबा", "किताबी"], ans: 1, fact: "एक किताब, अनेक किताबें!" },
+          { q: "'सूर्य' का पर्यायवाची शब्द चुनें:", options: ["चाँद", "दिनकर", "जल", "वायु"], ans: 1, fact: "सूर्य को दिनकर, रवि और भास्कर भी कहते हैं!" },
+          { q: "इनमें से कौन-सा शब्द 'क्रिया' है?", options: ["लिखना", "मेज़", "हरा", "पक्षी"], ans: 0, fact: "लिखना एक काम है, इसलिए यह क्रिया है!" },
+          { q: "हमारा राष्ट्रीय ध्वज क्या कहलाता है?", options: ["तिरंगा", "चक्र", "कमल", "अशोक"], ans: 0, fact: "तीन रंगों के कारण इसे तिरंगा कहते हैं!" },
+          { q: "'सच्चा' का विलोम शब्द क्या है?", options: ["अच्छा", "झूठा", "नया", "बड़ा"], ans: 1, fact: "सच्चा का विलोम 'झूठा' होता है!" }
+        ],
+        gk: [
+          { q: "Which is the brain of a computer?", options: ["Monitor", "Keyboard", "CPU", "Mouse"], ans: 2, fact: "CPU stands for Central Processing Unit!" },
+          { q: "Largest state of India by area?", options: ["Goa", "Rajasthan", "Kerala", "Punjab"], ans: 1, fact: "Rajasthan is India's largest state!" },
+          { q: "Who is called 'Father of the Nation'?", options: ["Nehru", "Mahatma Gandhi", "Subhas Bose", "Bhagat Singh"], ans: 1, fact: "Mahatma Gandhi led India's freedom movement!" },
+          { q: "How many spokes in Ashoka Chakra?", options: ["12", "20", "24", "30"], ans: 2, fact: "The 24 spokes represent 24 hours of a day!" },
+          { q: "Which is the 'Blue Planet'?", options: ["Mars", "Earth", "Saturn", "Venus"], ans: 1, fact: "Earth looks blue because 71% is water!" },
+          { q: "Longest river in India?", options: ["Yamuna", "Ganga", "Kaveri", "Narmada"], ans: 1, fact: "The Ganga flows over 2,500 km across India!" }
+        ]
+      },
+      4: {
+        english: [
+          { q: "Conjunction: 'I wanted to play, ___ it rained.'", options: ["but", "under", "happy", "quickly"], ans: 0, fact: "'But' joins two contrasting ideas!" },
+          { q: "Pronoun in: 'Rohan gave his book.'", options: ["Rohan", "gave", "his", "book"], ans: 2, fact: "'His' is a possessive pronoun!" },
+          { q: "Which word is an Adverb?", options: ["Slow", "Slowly", "Snail", "Slide"], ans: 1, fact: "Many adverbs end in '-ly'!" },
+          { q: "Synonym of 'HAPPY':", options: ["Sad", "Joyful", "Angry", "Tired"], ans: 1, fact: "Joyful and Happy have the same meaning!" },
+          { q: "Collective noun for a group of lions:", options: ["Flock", "Herd", "Pride", "Pack"], ans: 2, fact: "A family of lions is called a Pride!" },
+          { q: "Choose the correct spelling:", options: ["Beautifull", "Beautiful", "Beutiful", "Buetiful"], ans: 1, fact: "B-E-A-U-T-I-F-U-L has one 'l' at the end!" }
+        ],
+        evs: [
+          { q: "Where does digestion of food begin?", options: ["Stomach", "Mouth", "Heart", "Lungs"], ans: 1, fact: "Saliva in our mouth starts breaking down food!" },
+          { q: "Process by which plants make food:", options: ["Respiration", "Photosynthesis", "Digestion", "Evaporation"], ans: 1, fact: "Photo means light, synthesis means making!" },
+          { q: "Which nutrient builds muscles?", options: ["Fats", "Proteins", "Water", "Roughage"], ans: 1, fact: "Pulses, eggs, and milk are rich in proteins!" },
+          { q: "Animals living on land and in water:", options: ["Mammals", "Amphibians", "Reptiles", "Birds"], ans: 1, fact: "Frogs and salamanders are amphibians!" },
+          { q: "Planet closest to the Sun:", options: ["Venus", "Mercury", "Mars", "Earth"], ans: 1, fact: "Mercury is the smallest and closest planet!" },
+          { q: "What protects our brain?", options: ["Ribcage", "Skull", "Backbone", "Knee"], ans: 1, fact: "The skull acts like a natural helmet!" }
+        ],
+        hindi: [
+          { q: "'जल' का पर्यायवाची शब्द कौन-सा है?", options: ["अग्नि", "नीर", "पवन", "धरा"], ans: 1, fact: "जल को नीर, पानी और वारि भी कहते हैं!" },
+          { q: "संज्ञा के स्थान पर आने वाले शब्द:", options: ["क्रिया", "सर्वनाम", "विशेषण", "अव्यय"], ans: 1, fact: "मैं, तुम, वह, यह आदि सर्वनाम शब्द हैं!" },
+          { q: "'मीठा आम' में 'मीठा' क्या है?", options: ["संज्ञा", "क्रिया", "विशेषण", "सर्वनाम"], ans: 2, fact: "'मीठा' आम की विशेषता बता रहा है!" },
+          { q: "'आकाश' का पर्यायवाची चुनें:", options: ["गगन", "सागर", "पर्वत", "वन"], ans: 0, fact: "आकाश को गगन, नभ और आसमान कहते हैं!" },
+          { q: "'आशा' का विलोम शब्द क्या है?", options: ["निराशा", "उम्मीद", "खुशी", "सफलता"], ans: 0, fact: "आशा का विलोम 'निराशा' होता है!" },
+          { q: "क्रिया चुनें: 'बच्चे खेल रहे हैं।'", options: ["बच्चे", "पार्क", "खेल रहे हैं", "में"], ans: 2, fact: "'खेल रहे हैं' काम को दर्शाता है!" }
+        ],
+        gk: [
+          { q: "Where is the Taj Mahal located?", options: ["Jaipur", "Agra", "Delhi", "Mumbai"], ans: 1, fact: "The Taj Mahal stands in Agra!" },
+          { q: "Largest ocean on Earth?", options: ["Indian", "Atlantic", "Pacific", "Arctic"], ans: 2, fact: "The Pacific Ocean is the largest ocean!" },
+          { q: "Who invented the light bulb?", options: ["Newton", "Thomas Edison", "Einstein", "Galileo"], ans: 1, fact: "Thomas Edison created the practical light bulb!" },
+          { q: "Which city is the 'Pink City'?", options: ["Udaipur", "Jaipur", "Jodhpur", "Bhopal"], ans: 1, fact: "Jaipur's historic buildings are painted pink!" },
+          { q: "How many continents are on Earth?", options: ["5", "6", "7", "8"], ans: 2, fact: "There are 7 continents on Earth!" },
+          { q: "Instrument to measure temperature?", options: ["Barometer", "Thermometer", "Compass", "Microscope"], ans: 1, fact: "A thermometer measures temperature!" }
+        ]
+      },
+      5: {
+        english: [
+          { q: "Idiom 'A piece of cake' means:", options: ["Very tasty", "Very easy", "Expensive", "Very hard"], ans: 1, fact: "'A piece of cake' means super easy!" },
+          { q: "Preposition: 'Bridge goes ___ the river.'", options: ["across", "and", "quickly", "tall"], ans: 0, fact: "'Across' shows direction over the river!" },
+          { q: "Synonym of 'BRAVE':", options: ["Timid", "Courageous", "Weak", "Shy"], ans: 1, fact: "Courageous means brave and fearless!" },
+          { q: "Identify the Abstract Noun:", options: ["Table", "Honesty", "River", "Tiger"], ans: 1, fact: "Honesty is a quality we feel, not touch!" },
+          { q: "Antonym of 'ANCIENT':", options: ["Old", "Modern", "Historic", "Past"], ans: 1, fact: "Modern is the opposite of Ancient!" },
+          { q: "Plural of 'Mouse' is:", options: ["Mouses", "Mice", "Mices", "Mouse"], ans: 1, fact: "'Mice' is the irregular plural of 'Mouse'!" }
+        ],
+        evs: [
+          { q: "Bones in an adult human skeleton?", options: ["106", "206", "306", "156"], ans: 1, fact: "Adults have 206 bones!" },
+          { q: "A see-saw is which simple machine?", options: ["Pulley", "Lever", "Wedge", "Screw"], ans: 1, fact: "A see-saw is a first-class lever!" },
+          { q: "Largest planet in our Solar System?", options: ["Earth", "Saturn", "Jupiter", "Neptune"], ans: 2, fact: "Over 1,300 Earths could fit inside Jupiter!" },
+          { q: "Vitamin made from sunlight?", options: ["Vitamin A", "Vitamin C", "Vitamin D", "Vitamin K"], ans: 2, fact: "Vitamin D keeps bones and teeth strong!" },
+          { q: "Force that pulls objects to Earth:", options: ["Friction", "Gravity", "Magnetism", "Tension"], ans: 1, fact: "Gravity keeps us grounded on Earth!" },
+          { q: "Layer containing the Ozone layer:", options: ["Troposphere", "Stratosphere", "Mesosphere", "Exosphere"], ans: 1, fact: "The Stratosphere shields us from UV rays!" }
+        ],
+        hindi: [
+          { q: "'नौ दो ग्यारह होना' मुहावरे का अर्थ:", options: ["गिनती करना", "भाग जाना", "दोस्ती करना", "सो जाना"], ans: 1, fact: "'नौ दो ग्यारह होना' का अर्थ है भाग जाना!" },
+          { q: "'आँखों का तारा' मुहावरे का अर्थ:", options: ["बहुत प्यारा", "बहुत दूर", "चमकदार", "गुस्सा होना"], ans: 0, fact: "'आँखों का तारा' का अर्थ है बहुत प्यारा!" },
+          { q: "'वीरता' किस प्रकार की संज्ञा है?", options: ["व्यक्तिवाचक", "जातिवाचक", "भाववाचक", "द्रव्यवाचक"], ans: 2, fact: "वीरता एक भाव या गुण है!" },
+          { q: "'जो सब कुछ जानता हो' — एक शब्द:", options: ["अल्पज्ञ", "सर्वज्ञ", "विद्वान", "ज्ञाता"], ans: 1, fact: "सब कुछ जानने वाले को 'सर्वज्ञ' कहते हैं!" },
+          { q: "'हिमालय' का संधि-विच्छेद:", options: ["हिम + आलय", "हिमा + लय", "हिम + लय", "हि + मालय"], ans: 0, fact: "हिम (बर्फ) + आलय (घर) = हिमालय!" },
+          { q: "'काला घोड़ा' में विशेषण क्या है?", options: ["घोड़ा", "काला", "दौड़ा", "तेज़"], ans: 1, fact: "'काला' घोड़े की विशेषता बता रहा है!" }
+        ],
+        gk: [
+          { q: "Name of India's space agency?", options: ["NASA", "ISRO", "ESA", "JAXA"], ans: 1, fact: "ISRO = Indian Space Research Organisation!" },
+          { q: "Mission that landed on Moon's South Pole:", options: ["Mangalyaan", "Chandrayaan-3", "Aditya-L1", "Gaganyaan"], ans: 1, fact: "Chandrayaan-3 made history in 2023!" },
+          { q: "Highest mountain peak in the world?", options: ["K2", "Mount Everest", "Kangchenjunga", "Nanda Devi"], ans: 1, fact: "Mount Everest is 8,848.86 meters tall!" },
+          { q: "Who wrote 'Jana Gana Mana'?", options: ["Bankim Chandra", "Rabindranath Tagore", "Sarojini Naidu", "Premchand"], ans: 1, fact: "Rabindranath Tagore composed our National Anthem!" },
+          { q: "Desert in northwestern India?", options: ["Sahara", "Thar Desert", "Gobi", "Kalahari"], ans: 1, fact: "The Thar Desert is the Great Indian Desert!" },
+          { q: "Smallest continent in the world?", options: ["Europe", "Australia", "Antarctica", "South America"], ans: 1, fact: "Australia is the smallest continent!" }
+        ]
+      }
+    };
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildLevelQuestions(cls, sub, lvl) {
+      const result = [];
+      if (sub === 'math') {
+        for (let i = 0; i < 5; i++) {
+          result.push(generateMathQuestion(cls, lvl));
+        }
+        return result;
+      }
+      const bank = QUESTION_BANK[cls][sub];
+      const pool = shuffle(bank);
+      for (let i = 0; i < 5; i++) {
+        const item = pool[i % pool.length];
+        const indexed = item.options.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
+        const mixed = shuffle(indexed);
+        result.push({
+          q: item.q,
+          options: mixed.map(m => m.text),
+          ans: mixed.findIndex(m => m.isCorrect),
+          fact: item.fact
+        });
+      }
+      return result;
+    }
+
+    /*************************************************************************
+     * 5. STUDENT PROFILE & GAME STATE
+     *************************************************************************/
+    let activeStudent = null;
+    // activeStudent = { studentId, name, avatar, defaultClass, totalStars, progress: { "1_math": { unlocked: 1, stars: { "1": 3 } } } }
+
+    let loginSelectedAvatar = 'owl';
+    let loginSelectedClass = 1;
+    let unlockAllLevels = false;
+
+    const gameState = {
+      mode: 'login', // 'login' | 'home' | 'playing' | 'result'
+      selectedClass: 1,
+      selectedSubject: 'math',
+      currentLevel: 1,
+      questions: [],
+      qIndex: 0,
+      hearts: 3,
+      score: 0,
+      correctCount: 0,
+      time: 0,
+      locked: false
+    };
+
+    function getSubProgress(cls, sub) {
+      if (!activeStudent) return { unlocked: 1, stars: {} };
+      if (!activeStudent.progress) activeStudent.progress = {};
+      const key = `${cls}_${sub}`;
+      if (!activeStudent.progress[key]) {
+        activeStudent.progress[key] = { unlocked: 1, stars: {} };
+      }
+      return activeStudent.progress[key];
+    }
+
+    /*************************************************************************
+     * 6. 2D CANVAS ENGINE
+     *************************************************************************/
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let cw = window.innerWidth;
+    let ch = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function getGroundY() {
+      return ch - Math.max(76, ch * 0.13);
+    }
+
+    function resizeCanvas() {
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (gameState.mode === 'playing') {
+        layoutBalloons();
+        player.groundY = getGroundY();
+        if (player.y > player.groundY) player.y = player.groundY;
+      }
+    }
+
+    const player = {
+      x: 200, y: 300, vx: 0, vy: 0, radius: 30, groundY: 400,
+      facing: 1, onGround: true, walkCycle: 0, blinkTimer: 0,
+      celebrateTimer: 0, squashX: 1, squashY: 1, targetBalloon: null
+    };
+
+    const keys = { left: false, right: false, jump: false };
+    let balloons = [];
+    let particles = [];
+    let floatTexts = [];
+
+    const BALLOON_COLORS = [
+      { main: '#ff6b6b', light: '#ff9e9e', dark: '#c92a2a' },
+      { main: '#4dabf7', light: '#a5d8ff', dark: '#1864ab' },
+      { main: '#ffd43b', light: '#fff3bf', dark: '#e67700' },
+      { main: '#51cf66', light: '#b2f2bb', dark: '#2b8a3e' }
+    ];
+
+    const clouds = Array.from({ length: 6 }, (_, i) => ({
+      x: i * 260 + Math.random() * 90,
+      y: 55 + Math.random() * 120,
+      scale: 0.7 + Math.random() * 0.55,
+      speed: 12 + Math.random() * 14
+    }));
+
+    const bgStars = Array.from({ length: 28 }, () => ({
+      x: Math.random(),
+      y: Math.random() * 0.45,
+      r: 1.5 + Math.random() * 2.2,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    function startLevel(lvl) {
+      SoundFX.pop();
+      gameState.currentLevel = lvl;
+      gameState.questions = buildLevelQuestions(gameState.selectedClass, gameState.selectedSubject, lvl);
+      gameState.qIndex = 0;
+      gameState.hearts = 3;
+      gameState.score = 0;
+      gameState.correctCount = 0;
+      gameState.locked = false;
+      gameState.mode = 'playing';
+
+      player.groundY = getGroundY();
+      player.x = cw * 0.5;
+      player.y = player.groundY;
+      player.vx = 0;
+      player.vy = 0;
+      player.onGround = true;
+      player.targetBalloon = null;
+      player.celebrateTimer = 0;
+      particles = [];
+      floatTexts = [];
+
+      showScreen('none');
+      document.getElementById('hudOverlay').classList.remove('hidden');
+      loadCurrentQuestion();
+    }
+
+    function loadCurrentQuestion() {
+      const qObj = gameState.questions[gameState.qIndex];
+      const subMeta = SUBJECT_META[gameState.selectedSubject];
+      document.getElementById('hudClassSub').textContent = `Class ${gameState.selectedClass} • ${subMeta.icon} ${subMeta.short} • Lvl ${gameState.currentLevel}`;
+      document.getElementById('hudProgress').textContent = `Q ${gameState.qIndex + 1} / ${gameState.questions.length}`;
+      document.getElementById('questionText').textContent = qObj.q;
+      updateHudStats();
+
+      balloons = qObj.options.map((text, i) => ({
+        index: i,
+        text,
+        isCorrect: i === qObj.ans,
+        x: 0, y: 0, baseY: 0, rx: 64, ry: 48,
+        color: BALLOON_COLORS[i % BALLOON_COLORS.length],
+        phase: i * 1.4,
+        alive: true,
+        scale: 0.01
+      }));
+      layoutBalloons();
+      gameState.locked = false;
+      player.targetBalloon = null;
+    }
+
+    function layoutBalloons() {
+      if (!balloons.length) return;
+      const count = balloons.length;
+      const margin = Math.min(86, cw * 0.11);
+      const usableW = Math.max(240, cw - margin * 2);
+      const step = usableW / count;
+      const groundY = getGroundY();
+      const topSafe = Math.max(190, ch * 0.34);
+      const jumpReachY = Math.max(topSafe, groundY - Math.min(220, ch * 0.32));
+
+      balloons.forEach((b, i) => {
+        b.x = margin + step * (i + 0.5);
+        b.baseY = jumpReachY + (i % 2 === 0 ? -18 : 16);
+        b.rx = Math.min(80, Math.max(50, step * 0.42));
+        b.ry = Math.min(52, Math.max(38, b.rx * 0.68));
+      });
+    }
+
+    function updateHudStats() {
+      document.getElementById('hudHearts').textContent = '❤️'.repeat(Math.max(0, gameState.hearts)) + '🤍'.repeat(Math.max(0, 3 - gameState.hearts));
+      document.getElementById('hudStars').textContent = `⭐ ${gameState.score}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isError = false, duration = 2200) {
+      const el = document.getElementById('feedbackToast');
+      el.textContent = msg;
+      el.classList.toggle('error', isError);
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+    }
+
+    function spawnParticles(x, y, colors, count = 24) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 90 + Math.random() * 230;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 80,
+          size: 5 + Math.random() * 7,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 0.7 + Math.random() * 0.45,
+          maxLife: 1.15,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 10
+        });
+      }
+    }
+
+    function spawnFloatText(x, y, text, color = '#f59e0b') {
+      floatTexts.push({ x, y, text, color, life: 1.1, vy: -70 });
+    }
+
+    function handleBalloonHit(b) {
+      if (!b.alive || gameState.locked) return;
+      b.alive = false;
+      player.targetBalloon = null;
+
+      if (b.isCorrect) {
+        gameState.locked = true;
+        gameState.correctCount++;
+        const pts = 10;
+        gameState.score += pts;
+        updateHudStats();
+
+        SoundFX.correct();
+        player.celebrateTimer = 1.1;
+        spawnParticles(b.x, b.y, ['#ff6b6b', '#ffd43b', '#51cf66', '#4dabf7', '#cc5de8'], 34);
+        spawnFloatText(b.x, b.y - 20, `+${pts} ⭐`, '#f59e0b');
+        showToast(`🎉 ${gameState.questions[gameState.qIndex].fact}`, false, 2300);
+
+        setTimeout(() => {
+          gameState.qIndex++;
+          if (gameState.qIndex >= gameState.questions.length) {
+            finishLevel();
+          } else {
+            loadCurrentQuestion();
+          }
+        }, 1550);
+      } else {
+        gameState.hearts--;
+        updateHudStats();
+        SoundFX.wrong();
+        spawnParticles(b.x, b.y, ['#cbd5e1', '#94a3b8', '#f8fafc'], 14);
+        spawnFloatText(b.x, b.y - 10, 'Try again!', '#ef4444');
+        showToast('💡 Almost! Try another balloon!', true, 1600);
+
+        if (gameState.hearts <= 0) {
+          gameState.locked = true;
+          setTimeout(() => finishLevel(), 1000);
+        }
+      }
+    }
+
+    async function finishLevel() {
+      gameState.mode = 'result';
+      document.getElementById('hudOverlay').classList.add('hidden');
+      SoundFX.fanfare();
+
+      const totalQ = gameState.questions.length;
+      const ratio = gameState.correctCount / totalQ;
+      let earnedStars = 0;
+      if (ratio >= 0.99 && gameState.hearts >= 2) earnedStars = 3;
+      else if (ratio >= 0.6) earnedStars = 2;
+      else if (ratio >= 0.4) earnedStars = 1;
+
+      const passed = earnedStars >= 1;
+      const sp = getSubProgress(gameState.selectedClass, gameState.selectedSubject);
+      const lvlStr = String(gameState.currentLevel);
+      const prevStars = sp.stars[lvlStr] || 0;
+      if (earnedStars > prevStars) sp.stars[lvlStr] = earnedStars;
+      if (passed && gameState.currentLevel < 10 && sp.unlocked <= gameState.currentLevel) {
+        sp.unlocked = gameState.currentLevel + 1;
+      }
+
+      activeStudent.totalStars = (activeStudent.totalStars || 0) + gameState.score;
+      await saveStudentToDB(activeStudent);
+      syncDashboardHeader();
+
+      document.getElementById('resultTitle').textContent =
+        earnedStars === 3 ? `🌟 Level ${gameState.currentLevel} Mastered!` :
+        earnedStars >= 1 ? `🎉 Level ${gameState.currentLevel} Complete!` :
+        `💪 Keep Trying, ${activeStudent.name}!`;
+      document.getElementById('resultStars').textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+      document.getElementById('resultSubtext').textContent =
+        passed && gameState.currentLevel < 10 ? `🔓 Level ${gameState.currentLevel + 1} Unlocked!` :
+        passed && gameState.currentLevel === 10 ? `🏆 You conquered all 10 Levels!` :
+        `Score at least 2/5 to unlock the next level!`;
+
+      document.getElementById('resScore').textContent = gameState.score;
+      document.getElementById('resCorrect').textContent = `${gameState.correctCount} / ${totalQ}`;
+      document.getElementById('resTotal').textContent = activeStudent.totalStars;
+
+      const btnNext = document.getElementById('btnNextLevel');
+      const canNext = (passed || unlockAllLevels) && gameState.currentLevel < 10;
+      btnNext.style.display = canNext ? 'inline-flex' : 'none';
+
+      showScreen('resultScreen');
+    }
+
+    /*************************************************************************
+     * 7. UPDATE & RENDER LOOP
+     *************************************************************************/
+    let lastTime = 0;
+
+    function update(dt) {
+      gameState.time += dt;
+      clouds.forEach(c => {
+        c.x += c.speed * dt;
+        if (c.x > cw + 140) c.x = -140;
+      });
+
+      if (gameState.mode !== 'playing') return;
+
+      const speed = Math.min(430, Math.max(290, cw * 0.42));
+      const gravity = 1550;
+      const jumpVel = -Math.min(820, Math.max(660, ch * 0.95));
+
+      if (player.targetBalloon && player.targetBalloon.alive && !gameState.locked) {
+        const tb = player.targetBalloon;
+        const dx = tb.x - player.x;
+        if (Math.abs(dx) > 16) {
+          player.vx = Math.sign(dx) * speed * 1.15;
+          player.facing = Math.sign(dx);
+        } else {
+          player.vx = 0;
+          if (player.onGround) {
+            player.vy = jumpVel;
+            player.onGround = false;
+            player.squashX = 0.8;
+            player.squashY = 1.25;
+            SoundFX.jump();
+          }
+        }
+      } else {
+        let moveDir = 0;
+        if (keys.left) moveDir -= 1;
+        if (keys.right) moveDir += 1;
+        player.vx = moveDir * speed;
+        if (moveDir !== 0) {
+          player.facing = moveDir;
+          player.targetBalloon = null;
+        }
+        if (keys.jump && player.onGround) {
+          player.vy = jumpVel;
+          player.onGround = false;
+          player.squashX = 0.82;
+          player.squashY = 1.22;
+          SoundFX.jump();
+        }
+      }
+
+      player.x += player.vx * dt;
+      player.vy += gravity * dt;
+      player.y += player.vy * dt;
+      player.x = Math.max(player.radius + 10, Math.min(cw - player.radius - 10, player.x));
+
+      player.groundY = getGroundY();
+      if (player.y >= player.groundY) {
+        if (!player.onGround) {
+          player.squashX = 1.22;
+          player.squashY = 0.8;
+        }
+        player.y = player.groundY;
+        player.vy = 0;
+        player.onGround = true;
+      }
+
+      player.squashX += (1 - player.squashX) * Math.min(1, dt * 12);
+      player.squashY += (1 - player.squashY) * Math.min(1, dt * 12);
+      player.walkCycle = (Math.abs(player.vx) > 10 && player.onGround) ? player.walkCycle + dt * 14 : 0;
+      if (player.celebrateTimer > 0) player.celebrateTimer -= dt;
+      player.blinkTimer = (player.blinkTimer + dt) % 3.6;
+
+      // Gentle speed scaling by Level (1-10)
+      const bobSpeed = 2.0 + gameState.currentLevel * 0.25;
+      const bobAmp = 8 + gameState.currentLevel * 0.9;
+
+      balloons.forEach(b => {
+        if (!b.alive) return;
+        b.scale += (1 - b.scale) * Math.min(1, dt * 10);
+        b.y = b.baseY + Math.sin(gameState.time * bobSpeed + b.phase) * bobAmp;
+
+        const dx = (player.x - b.x) / (b.rx + player.radius * 0.75);
+        const dy = ((player.y - 26) - b.y) / (b.ry + player.radius * 0.75);
+        if (dx * dx + dy * dy < 1) handleBalloonHit(b);
+      });
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 420 * dt;
+        p.rot += p.vrot * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        const ft = floatTexts[i];
+        ft.y += ft.vy * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) floatTexts.splice(i, 1);
+      }
+    }
+
+    function drawScene() {
+      const theme = getThemeForLevel(gameState.mode === 'playing' ? gameState.currentLevel : 1);
+
+      // Sky
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, ch);
+      skyGrad.addColorStop(0, theme.top);
+      skyGrad.addColorStop(0.55, theme.mid);
+      skyGrad.addColorStop(1, theme.bot);
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Twinkling stars for Twilight / Rainbow levels
+      if (theme.stars) {
+        bgStars.forEach(s => {
+          const alpha = 0.4 + 0.6 * Math.abs(Math.sin(gameState.time * 2 + s.phase));
+          ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+          ctx.beginPath();
+          ctx.arc(s.x * cw, s.y * ch, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // Sun / Moon
+      const sunX = cw - 86;
+      const sunY = 80;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 32, 0, Math.PI * 2);
+      ctx.fillStyle = theme.sun;
+      ctx.fill();
+
+      // Clouds
+      clouds.forEach(c => {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.scale(c.scale, c.scale);
+        ctx.fillStyle = theme.stars ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.86)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 26, 0, Math.PI * 2);
+        ctx.arc(28, -8, 32, 0, Math.PI * 2);
+        ctx.arc(60, 0, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      const groundY = getGroundY();
+
+      // Rolling Hills
+      ctx.fillStyle = theme.hill;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY + 10);
+      ctx.quadraticCurveTo(cw * 0.25, groundY - 90, cw * 0.55, groundY - 22);
+      ctx.quadraticCurveTo(cw * 0.82, groundY - 100, cw, groundY - 18);
+      ctx.lineTo(cw, ch);
+      ctx.lineTo(0, ch);
+      ctx.closePath();
+      ctx.fill();
+
+      // Trees
+      drawTree(cw * 0.08, groundY + 6, 0.9);
+      drawTree(cw * 0.92, groundY + 6, 1.0);
+
+      // Foreground Grass
+      ctx.fillStyle = theme.grass;
+      ctx.fillRect(0, groundY, cw, ch - groundY);
+      ctx.fillStyle = 'rgba(0,0,0,0.08)';
+      ctx.fillRect(0, groundY, cw, 12);
+
+      if (gameState.mode !== 'playing') return;
+
+      balloons.forEach(b => { if (b.alive) drawBalloon(b); });
+      drawPlayer();
+
+      particles.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+        ctx.restore();
+      });
+
+      floatTexts.forEach(ft => {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ft.life);
+        ctx.font = '800 24px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+    }
+
+    function drawTree(x, y, s) {
+      const sway = Math.sin(gameState.time * 1.5 + x) * 3.5;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+      ctx.fillStyle = '#92400e';
+      ctx.beginPath();
+      ctx.roundRect(-10, -52, 20, 56, 6);
+      ctx.fill();
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath();
+      ctx.arc(sway, -75, 34, 0, Math.PI * 2);
+      ctx.arc(-22 + sway * 0.8, -56, 24, 0, Math.PI * 2);
+      ctx.arc(22 + sway * 0.8, -56, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBalloon(b) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.scale(b.scale, b.scale);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, b.ry);
+      ctx.quadraticCurveTo(Math.sin(gameState.time * 3 + b.phase) * 9, b.ry + 22, 0, b.ry + 42);
+      ctx.stroke();
+
+      ctx.fillStyle = b.color.dark;
+      ctx.beginPath();
+      ctx.moveTo(-6, b.ry + 6);
+      ctx.lineTo(6, b.ry + 6);
+      ctx.lineTo(0, b.ry - 2);
+      ctx.closePath();
+      ctx.fill();
+
+      const grad = ctx.createRadialGradient(-b.rx * 0.3, -b.ry * 0.3, 6, 0, 0, b.rx);
+      grad.addColorStop(0, b.color.light);
+      grad.addColorStop(0.55, b.color.main);
+      grad.addColorStop(1, b.color.dark);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, b.rx, b.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const fontSize = b.text.length > 14 ? 13 : b.text.length > 9 ? 15 : 18;
+      ctx.font = `700 ${fontSize}px Fredoka, "Noto Sans Devanagari", sans-serif`;
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+
+      const words = b.text.split(' ');
+      if (words.length > 1 && b.text.length > 11) {
+        const mid = Math.ceil(words.length / 2);
+        const l1 = words.slice(0, mid).join(' ');
+        const l2 = words.slice(mid).join(' ');
+        ctx.strokeText(l1, 0, -9); ctx.fillText(l1, 0, -9);
+        ctx.strokeText(l2, 0, 10); ctx.fillText(l2, 0, 10);
+      } else {
+        ctx.strokeText(b.text, 0, 1); ctx.fillText(b.text, 0, 1);
+      }
+      ctx.restore();
+    }
+
+    function drawPlayer() {
+      const avKey = activeStudent ? activeStudent.avatar : 'owl';
+      const av = AVATARS[avKey] || AVATARS.owl;
+
+      ctx.save();
+      const bounce = player.onGround ? Math.abs(Math.sin(gameState.time * 4)) * 3 : 0;
+      ctx.translate(player.x, player.y - bounce);
+
+      // Ground Shadow
+      const shadowScale = Math.max(0.35, 1 - (player.groundY - player.y) / 320);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
+      ctx.beginPath();
+      ctx.ellipse(0, player.groundY - player.y + bounce + 4, 28 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (player.celebrateTimer > 0) ctx.rotate(Math.sin(player.celebrateTimer * 18) * 0.26);
+      ctx.scale(player.squashX * player.facing, player.squashY);
+
+      // Feet
+      const legSwing = Math.sin(player.walkCycle) * 7;
+      ctx.fillStyle = avKey === 'panda' ? '#1e293b' : '#f59e0b';
+      ctx.beginPath();
+      ctx.ellipse(-10 + legSwing, -4, 9, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(10 - legSwing, -4, 9, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ears by Avatar
+      ctx.fillStyle = av.ear;
+      if (avKey === 'bunny') {
+        ctx.beginPath();
+        ctx.ellipse(-11, -68, 7, 18, -0.15, 0, Math.PI * 2);
+        ctx.ellipse(11, -68, 7, 18, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (avKey === 'panda' || avKey === 'tiger') {
+        ctx.beginPath();
+        ctx.arc(-18, -56, 10, 0, Math.PI * 2);
+        ctx.arc(18, -56, 10, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Owl / Fox pointed ears
+        ctx.beginPath();
+        ctx.moveTo(-22, -50); ctx.lineTo(-15, -70); ctx.lineTo(-4, -55);
+        ctx.moveTo(22, -50); ctx.lineTo(15, -70); ctx.lineTo(4, -55);
+        ctx.fill();
+      }
+
+      // Main Body
+      ctx.fillStyle = av.body;
+      ctx.beginPath();
+      ctx.ellipse(0, -32, 28, 30, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Belly
+      ctx.fillStyle = av.belly;
+      ctx.beginPath();
+      ctx.ellipse(2, -23, 18, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eyes
+      const blinking = player.blinkTimer > 3.45;
+      if (avKey === 'panda') {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.ellipse(-9, -41, 10, 8, -0.2, 0, Math.PI * 2);
+        ctx.ellipse(11, -41, 10, 8, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-8, -41, 7.5, 0, Math.PI * 2);
+      ctx.arc(11, -41, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (blinking) {
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-13, -41); ctx.lineTo(-3, -41);
+        ctx.moveTo(6, -41); ctx.lineTo(16, -41);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-6, -41, 3.8, 0, Math.PI * 2);
+        ctx.arc(13, -41, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Beak / Nose
+      ctx.fillStyle = avKey === 'owl' ? '#fbbf24' : '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(0, -35);
+      ctx.lineTo(6, -35);
+      ctx.lineTo(3, -30);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function gameLoop(ts) {
+      const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+      lastTime = ts;
+      update(dt);
+      drawScene();
+      requestAnimationFrame(gameLoop);
+    }
+
+    /*************************************************************************
+     * 8. UI HELPERS: LOGIN, COPY ID, LEVEL 1-10 MAP & TROPHY ROOM
+     *************************************************************************/
+    function showScreen(id) {
+      ['loginScreen', 'idCardModal', 'homeScreen', 'resultScreen', 'trophyScreen'].forEach(s => {
+        document.getElementById(s).classList.toggle('hidden', s !== id);
+      });
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+      document.body.removeChild(ta);
+      SoundFX.pop();
+      showToast(`📋 Copied Student ID: ${text}`, false, 1800);
+    }
+
+    function renderRecentChips() {
+      const sec = document.getElementById('recentSection');
+      const list = document.getElementById('recentList');
+      if (!recentStudents.length) {
+        sec.style.display = 'none';
+        return;
+      }
+      sec.style.display = 'block';
+      list.innerHTML = '';
+      recentStudents.forEach(s => {
+        const av = (AVATARS[s.avatar] || AVATARS.owl).emoji;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'recent-chip';
+        btn.innerHTML = `${av} ${s.name} <span style="color:#2563eb;">(${s.studentId})</span>`;
+        btn.addEventListener('click', () => {
+          document.getElementById('inputStudentId').value = s.studentId;
+          loginWithStudentId(s.studentId);
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    async function generateUniqueStudentId() {
+      for (let i = 0; i < 10; i++) {
+        const num = randInt(1042, 9999);
+        const cand = `VQ-${num}`;
+        const existing = await fetchStudentFromDB(cand);
+        if (!existing) return cand;
+      }
+      return `VQ-${Date.now().toString().slice(-4)}`;
+    }
+
+    async function createNewStudent() {
+      const nameInput = document.getElementById('inputName');
+      const errEl = document.getElementById('newError');
+      const name = nameInput.value.trim();
+      if (!name) {
+        errEl.textContent = 'Please enter your name first!';
+        return;
+      }
+      errEl.textContent = '';
+      const btn = document.getElementById('btnCreateStudent');
+      btn.disabled = true;
+      btn.textContent = '⏳ Creating your ID...';
+
+      const studentId = await generateUniqueStudentId();
+      const profile = {
+        studentId,
+        name,
+        avatar: loginSelectedAvatar,
+        defaultClass: loginSelectedClass,
+        totalStars: 0,
+        progress: {}
+      };
+      await saveStudentToDB(profile);
+      await addRecentStudent(profile);
+      activeStudent = profile;
+      gameState.selectedClass = profile.defaultClass;
+
+      btn.disabled = false;
+      btn.textContent = '🚀 Generate My Student ID & Start';
+
+      // Show Celebratory ID Card Modal
+      SoundFX.fanfare();
+      document.getElementById('cardAvatar').textContent = AVATARS[profile.avatar].emoji;
+      document.getElementById('cardName').textContent = `${profile.name} • Class ${profile.defaultClass}`;
+      document.getElementById('cardStudentId').textContent = profile.studentId;
+      showScreen('idCardModal');
+    }
+
+    async function loginWithStudentId(rawId) {
+      const errEl = document.getElementById('loginError');
+      const cleanId = (rawId || '').trim().toUpperCase();
+      if (!cleanId) {
+        errEl.textContent = 'Please enter your Student ID (e.g. VQ-4829)!';
+        return;
+      }
+      errEl.textContent = '';
+      const btn = document.getElementById('btnLoginStudent');
+      btn.disabled = true;
+      btn.textContent = '⏳ Loading profile...';
+
+      const profile = await fetchStudentFromDB(cleanId);
+      btn.disabled = false;
+      btn.textContent = '🔓 Load My Progress & Play';
+
+      if (!profile) {
+        errEl.textContent = `No student found with ID "${cleanId}". Check the ID or create a New Student!`;
+        SoundFX.wrong();
+        return;
+      }
+
+      activeStudent = profile;
+      await addRecentStudent(profile);
+      gameState.selectedClass = profile.defaultClass || 1;
+      SoundFX.correct();
+      enterDashboard();
+    }
+
+    function syncDashboardHeader() {
+      if (!activeStudent) return;
+      document.getElementById('navAvatar').textContent = (AVATARS[activeStudent.avatar] || AVATARS.owl).emoji;
+      document.getElementById('navName').textContent = activeStudent.name;
+      document.getElementById('navIdText').textContent = activeStudent.studentId;
+      document.getElementById('homeTotalStars').textContent = activeStudent.totalStars || 0;
+    }
+
+    function enterDashboard() {
+      gameState.mode = 'home';
+      syncDashboardHeader();
+      // Sync class buttons
+      document.querySelectorAll('#classSelector .class-btn').forEach(b => {
+        b.classList.toggle('selected', Number(b.dataset.class) === gameState.selectedClass);
+      });
+      renderLevelMap();
+      showScreen('homeScreen');
+    }
+
+    function renderLevelMap() {
+      const subMeta = SUBJECT_META[gameState.selectedSubject];
+      document.getElementById('mapHeading').textContent =
+        `🗺️ Levels 1 to 10 — Class ${gameState.selectedClass} ${subMeta.icon} ${subMeta.short}`;
+
+      const sp = getSubProgress(gameState.selectedClass, gameState.selectedSubject);
+      const grid = document.getElementById('levelGrid');
+      grid.innerHTML = '';
+
+      for (let lvl = 1; lvl <= 10; lvl++) {
+        const stars = sp.stars[String(lvl)] || 0;
+        const isUnlocked = unlockAllLevels || lvl <= (sp.unlocked || 1);
+        const isCompleted = stars > 0;
+
+        const btn = document.createElement('button');
+        btn.className = `btn-3d level-node ${isCompleted ? 'completed' : isUnlocked ? 'unlocked' : 'locked'}`;
+        btn.disabled = !isUnlocked;
+        btn.innerHTML = `
+          <span class="lvl-lbl">Level</span>
+          <span class="lvl-num">${isUnlocked ? lvl : '🔒'}</span>
+          <span class="lvl-stars">${isUnlocked ? ('⭐'.repeat(stars) + '☆'.repeat(3 - stars)) : 'Locked'}</span>
+        `;
+        if (isUnlocked) {
+          btn.addEventListener('click', () => startLevel(lvl));
+        }
+        grid.appendChild(btn);
+      }
+    }
+
+    function openTrophyRoom() {
+      if (!activeStudent) return;
+      SoundFX.pop();
+      document.getElementById('trophyStudentLabel').textContent =
+        `${AVATARS[activeStudent.avatar].emoji} ${activeStudent.name} (${activeStudent.studentId})`;
+      document.getElementById('trophyTotalStars').textContent = `${activeStudent.totalStars || 0} ⭐`;
+
+      const grid = document.getElementById('trophyGrid');
+      grid.innerHTML = '';
+      for (let cls = 1; cls <= 5; cls++) {
+        Object.keys(SUBJECT_META).forEach(sub => {
+          const sp = getSubProgress(cls, sub);
+          const completedCount = Object.values(sp.stars || {}).filter(s => s > 0).length;
+          const meta = SUBJECT_META[sub];
+          const div = document.createElement('div');
+          div.className = `trophy-item ${completedCount > 0 ? 'earned' : ''}`;
+          div.innerHTML = `
+            <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.85rem;">
+              <span>${meta.icon} Class ${cls}</span>
+              <span style="color:#16a34a;">${completedCount}/10</span>
+            </div>
+            <div style="font-size:0.78rem; color:#475569; font-weight:600;">${meta.name}</div>
+          `;
+          grid.appendChild(div);
+        });
+      }
+      showScreen('trophyScreen');
+    }
+
+    /*************************************************************************
+     * 9. EVENT LISTENERS
+     *************************************************************************/
+    // Login Tabs
+    document.getElementById('tabNew').addEventListener('click', () => {
+      SoundFX.pop();
+      document.getElementById('tabNew').classList.add('active');
+      document.getElementById('tabLogin').classList.remove('active');
+      document.getElementById('panelNew').style.display = 'flex';
+      document.getElementById('panelLogin').style.display = 'none';
+    });
+    document.getElementById('tabLogin').addEventListener('click', () => {
+      SoundFX.pop();
+      document.getElementById('tabLogin').classList.add('active');
+      document.getElementById('tabNew').classList.remove('active');
+      document.getElementById('panelLogin').style.display = 'flex';
+      document.getElementById('panelNew').style.display = 'none';
+    });
+
+    // Avatar & Class Pickers on Login
+    document.querySelectorAll('#avatarPicker .avatar-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        SoundFX.pop();
+        document.querySelectorAll('#avatarPicker .avatar-btn').forEach(x => x.classList.remove('selected'));
+        b.classList.add('selected');
+        loginSelectedAvatar = b.dataset.avatar;
+      });
+    });
+    document.querySelectorAll('#loginClassPicker .class-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        SoundFX.pop();
+        document.querySelectorAll('#loginClassPicker .class-btn').forEach(x => x.classList.remove('selected'));
+        b.classList.add('selected');
+        loginSelectedClass = Number(b.dataset.class);
+      });
+    });
+
+    document.getElementById('btnCreateStudent').addEventListener('click', createNewStudent);
+    document.getElementById('btnLoginStudent').addEventListener('click', () => {
+      loginWithStudentId(document.getElementById('inputStudentId').value);
+    });
+    document.getElementById('btnCopyCardId').addEventListener('click', () => {
+      if (activeStudent) copyTextToClipboard(activeStudent.studentId);
+    });
+    document.getElementById('btnContinueAfterId').addEventListener('click', () => {
+      SoundFX.pop();
+      enterDashboard();
+    });
+
+    // Dashboard Navigation
+    document.getElementById('navIdBadge').addEventListener('click', () => {
+      if (activeStudent) copyTextToClipboard(activeStudent.studentId);
+    });
+    document.getElementById('btnSwitchStudent').addEventListener('click', () => {
+      SoundFX.pop();
+      gameState.mode = 'login';
+      showScreen('loginScreen');
+    });
+    document.getElementById('btnTrophies').addEventListener('click', openTrophyRoom);
+    document.getElementById('btnCloseTrophy').addEventListener('click', () => {
+      SoundFX.pop();
+      showScreen('homeScreen');
+    });
+
+    document.querySelectorAll('#classSelector .class-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        SoundFX.pop();
+        document.querySelectorAll('#classSelector .class-btn').forEach(x => x.classList.remove('selected'));
+        b.classList.add('selected');
+        gameState.selectedClass = Number(b.dataset.class);
+        renderLevelMap();
+      });
+    });
+    document.querySelectorAll('#subjectSelector .subject-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        SoundFX.pop();
+        document.querySelectorAll('#subjectSelector .subject-btn').forEach(x => x.classList.remove('selected'));
+        b.classList.add('selected');
+        gameState.selectedSubject = b.dataset.sub;
+        renderLevelMap();
+      });
+    });
+
+    document.getElementById('toggleUnlockAll').addEventListener('change', (e) => {
+      SoundFX.pop();
+      unlockAllLevels = e.target.checked;
+      renderLevelMap();
+    });
+
+    // Sound Toggle
+    function syncSoundIcons() {
+      const icon = SoundFX.enabled ? '🔊' : '🔇';
+      document.getElementById('btnSoundHome').textContent = icon;
+      document.getElementById('btnSoundHud').textContent = icon;
+    }
+    document.getElementById('btnSoundHome').addEventListener('click', () => { SoundFX.toggle(); syncSoundIcons(); });
+    document.getElementById('btnSoundHud').addEventListener('click', () => { SoundFX.toggle(); syncSoundIcons(); });
+
+    // HUD & Result Buttons
+    document.getElementById('btnHomeHud').addEventListener('click', () => {
+      SoundFX.pop();
+      document.getElementById('hudOverlay').classList.add('hidden');
+      enterDashboard();
+    });
+    document.getElementById('btnNextLevel').addEventListener('click', () => startLevel(gameState.currentLevel + 1));
+    document.getElementById('btnReplayLevel').addEventListener('click', () => startLevel(gameState.currentLevel));
+    document.getElementById('btnBackToMap').addEventListener('click', () => {
+      SoundFX.pop();
+      enterDashboard();
+    });
+
+    // Keyboard & Touch Controls
+    window.addEventListener('keydown', e => {
+      if (gameState.mode !== 'playing') return;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        e.preventDefault();
+        keys.jump = true;
+      }
+    });
+    window.addEventListener('keyup', e => {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') keys.jump = false;
+    });
+
+    function bindHold(id, keyName) {
+      const el = document.getElementById(id);
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[keyName] = true; });
+      const end = (e) => { e.preventDefault(); keys[keyName] = false; };
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointerleave', end);
+      el.addEventListener('pointercancel', end);
+    }
+    bindHold('btnLeft', 'left');
+    bindHold('btnRight', 'right');
+    bindHold('btnJump', 'jump');
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (gameState.mode !== 'playing' || gameState.locked) return;
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      for (const b of balloons) {
+        if (!b.alive) continue;
+        const dx = (px - b.x) / (b.rx + 14);
+        const dy = (py - b.y) / (b.ry + 14);
+        if (dx * dx + dy * dy <= 1) {
+          SoundFX.pop();
+          player.targetBalloon = b;
+          return;
+        }
+      }
+    });
+
+    // Boot
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = async function () {
+      resizeCanvas();
+      requestAnimationFrame(gameLoop);
+      await initFirebase();
+    };
+  </script>
+</body>
+</html>
