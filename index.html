@@ -508,6 +508,122 @@
       opacity: 0.78;
     }
 
+    .level-node.pro-locked {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      border-color: #f59e0b;
+      color: #92400e;
+      box-shadow: 0 5px 0 #d97706;
+    }
+
+    .btn-pro-gold {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 #92400e, 0 6px 14px rgba(217, 119, 6, 0.3);
+    }
+    .btn-pro-gold:active { box-shadow: 0 1px 0 #92400e; }
+
+    .pro-badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fef08a, #f59e0b);
+      color: #78350f;
+      font-weight: 800;
+      font-size: 0.85rem;
+      border: 2px solid #d97706;
+      box-shadow: 0 3px 0 #b45309;
+    }
+
+    .pro-student-strip {
+      background: #eff6ff;
+      border: 2px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      flex-wrap: wrap;
+    }
+
+    .pro-benefits {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .pro-step-box {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      text-align: left;
+    }
+
+    .pro-step-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #64748b;
+    }
+
+    .pro-upi-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .upi-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .btn-whatsapp {
+      background: linear-gradient(180deg, #25d366 0%, #128c7e 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 #075e54;
+    }
+    .btn-whatsapp:active { box-shadow: 0 1px 0 #075e54; }
+
+    .pro-success-box {
+      background: linear-gradient(180deg, #f0fdf4, #dcfce7);
+      border: 2.5px solid #22c55e;
+      border-radius: 20px;
+      padding: 18px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
     .lvl-num { font-size: 1.25rem; font-weight: 800; line-height: 1; }
     .lvl-lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.9; }
     .lvl-stars { font-size: 0.85rem; line-height: 1; margin-top: 2px; }
@@ -893,6 +1009,10 @@
           </div>
           <div class="nav-actions">
             <span id="navSyncPill" class="sync-pill local" title="Paste your free Firebase config at the top of the script to enable cross-device Student ID sync.">💾 Local Device Mode</span>
+            <button id="btnGoPro" class="btn-3d btn-pro-gold" style="padding:8px 13px; font-size:0.9rem;">
+              👑 Go Pro
+            </button>
+            <span id="proActiveBadge" class="pro-badge-chip" style="display:none;">👑 PRO</span>
             <button id="btnTrophies" class="btn-3d btn-yellow" style="padding:8px 13px; font-size:0.95rem;">
               🏆 <span id="homeTotalStars">0</span> ⭐
             </button>
@@ -1034,6 +1154,74 @@
       </div>
     </div>
 
+    <!-- 7. PARENT PRO UNLOCK MODAL -->
+    <div id="proModal" class="screen hidden">
+      <div class="modal-card" style="max-width: 500px; text-align:left;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+          <div>
+            <h2 style="margin:0; font-size:1.55rem; color:#1e3a8a;">Unlock VidyaQuest Pro 👑</h2>
+            <p style="margin:3px 0 0; font-size:0.86rem; color:#475569; font-weight:600;">
+              Full access to Levels 4–10 across all CBSE Classes (1–5) &amp; Subjects
+            </p>
+          </div>
+          <button id="btnClosePro" class="btn-3d btn-white" style="padding:6px 12px; font-size:0.9rem;">✖</button>
+        </div>
+
+        <div class="pro-student-strip" id="proModalStudent">
+          <span>🦉 Student</span>
+          <span style="background:#1e3a8a; color:#fff; padding:3px 9px; border-radius:9px; font-size:0.82rem;">VQ-0000</span>
+        </div>
+
+        <!-- Default Unlock Flow -->
+        <div id="proUnlockBody" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="pro-benefits">
+            <div>✅ Unlock Levels 4–10 for Maths, English, EVS, Hindi &amp; GK</div>
+            <div>✅ Lifetime Pro access saved to this Student ID</div>
+            <div>✅ 100% Ad-Free &amp; Kid-Safe CBSE learning</div>
+          </div>
+
+          <div class="pro-step-box">
+            <div class="pro-step-title">Step 1 — One-Time Payment</div>
+            <button id="btnPayRazorpay" class="btn-3d btn-orange" style="padding:12px 16px; font-size:1.02rem; width:100%;">
+              💳 Pay ₹99 via UPI App
+            </button>
+            <div class="pro-upi-row">
+              <div class="upi-pill">
+                <span>UPI: <strong id="proUpiText">9891542258@ybl</strong></span>
+                <button id="btnCopyUpi" type="button" class="btn-3d btn-white" style="padding:3px 8px; font-size:0.75rem; border-radius:8px;">📋 Copy</button>
+              </div>
+              <button id="btnWhatsappCode" type="button" class="btn-3d btn-whatsapp" style="padding:7px 12px; font-size:0.82rem; border-radius:12px;">
+                💬 Send Payment Screenshot on WhatsApp
+              </button>
+            </div>
+          </div>
+
+          <div class="pro-step-box">
+            <div class="pro-step-title">Step 2 — Enter Unlock Code</div>
+            <div style="display:flex; gap:8px;">
+              <input id="inputProCode" class="text-input" type="text" maxlength="20" placeholder="Enter Pro Unlock Code" style="padding:10px 12px; font-size:0.95rem; text-transform:uppercase; letter-spacing:1px;" />
+              <button id="btnUnlockPro" type="button" class="btn-3d btn-green" style="padding:10px 16px; font-size:0.95rem; white-space:nowrap;">
+                🔓 Unlock Pro
+              </button>
+            </div>
+            <div id="proError" class="error-msg" style="text-align:left; min-height:1em;"></div>
+          </div>
+        </div>
+
+        <!-- Success State -->
+        <div id="proSuccessBox" class="pro-success-box">
+          <div style="font-size:2.8rem; line-height:1;">👑🎉</div>
+          <h3 style="margin:0; color:#15803d; font-size:1.35rem;">Pro Unlocked!</h3>
+          <p style="margin:0; color:#166534; font-weight:600; font-size:0.92rem;">
+            All Levels 4–10 are now available for this Student ID!
+          </p>
+          <button id="btnProDone" type="button" class="btn-3d btn-green" style="padding:11px 22px; font-size:1rem; margin-top:4px;">
+            🗺️ Start Playing!
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Global Toast Notification -->
     <div id="feedbackToast">Great job!</div>
   </div>
@@ -1051,6 +1239,21 @@
       storageBucket: "",
       messagingSenderId: "",
       appId: ""
+    };
+
+    // =========================================================================
+    // STEP 2: EDIT YOUR PRO MONETIZATION SETTINGS BELOW
+    // Update upiId, payeeName, price, paymentLink, whatsappNumber,
+    // and validCodes (case-insensitive) whenever you want.
+    // =========================================================================
+    const PRO_CONFIG = {
+      upiId: '9891542258@ybl',
+      payeeName: 'VidyaQuest',
+      price: 99,
+      priceDisplay: '₹99',
+      paymentLink: 'upi://pay?pa=9891542258@ybl&pn=VidyaQuest&am=99&cu=INR&tn=VidyaQuest%20Pro%20Unlock',
+      whatsappNumber: '919891542258',
+      validCodes: ['VQPRO2026', 'VIDYAPRO', 'CBSEMASTER']
     };
 
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -1935,7 +2138,9 @@
 
       const btnNext = document.getElementById('btnNextLevel');
       const canNext = (passed || unlockAllLevels) && gameState.currentLevel < 10;
+      const nextIsProLocked = (gameState.currentLevel + 1) >= 4 && !(activeStudent && activeStudent.isPro);
       btnNext.style.display = canNext ? 'inline-flex' : 'none';
+      btnNext.textContent = nextIsProLocked ? '👑 Unlock Level 4 (Pro)' : '➡️ Next Level';
 
       showScreen('resultScreen');
     }
@@ -2326,7 +2531,7 @@
      * 8. UI HELPERS: LOGIN, COPY ID, LEVEL 1-10 MAP & TROPHY ROOM
      *************************************************************************/
     function showScreen(id) {
-      ['loginScreen', 'idCardModal', 'homeScreen', 'resultScreen', 'trophyScreen'].forEach(s => {
+      ['loginScreen', 'idCardModal', 'homeScreen', 'resultScreen', 'trophyScreen', 'proModal'].forEach(s => {
         document.getElementById(s).classList.toggle('hidden', s !== id);
       });
     }
@@ -2397,6 +2602,7 @@
         avatar: loginSelectedAvatar,
         defaultClass: loginSelectedClass,
         totalStars: 0,
+        isPro: false,
         progress: {}
       };
       await saveStudentToDB(profile);
@@ -2450,6 +2656,10 @@
       document.getElementById('navName').textContent = activeStudent.name;
       document.getElementById('navIdText').textContent = activeStudent.studentId;
       document.getElementById('homeTotalStars').textContent = activeStudent.totalStars || 0;
+
+      const isPro = !!activeStudent.isPro;
+      document.getElementById('btnGoPro').style.display = isPro ? 'none' : 'inline-flex';
+      document.getElementById('proActiveBadge').style.display = isPro ? 'inline-flex' : 'none';
     }
 
     function enterDashboard() {
@@ -2474,22 +2684,82 @@
 
       for (let lvl = 1; lvl <= 10; lvl++) {
         const stars = sp.stars[String(lvl)] || 0;
-        const isUnlocked = unlockAllLevels || lvl <= (sp.unlocked || 1);
-        const isCompleted = stars > 0;
+        const isPro = !!(activeStudent && activeStudent.isPro);
+        const isProLocked = lvl >= 4 && !isPro;
+        const isUnlocked = !isProLocked && (unlockAllLevels || lvl <= (sp.unlocked || 1));
+        const isCompleted = !isProLocked && stars > 0;
 
         const btn = document.createElement('button');
-        btn.className = `btn-3d level-node ${isCompleted ? 'completed' : isUnlocked ? 'unlocked' : 'locked'}`;
-        btn.disabled = !isUnlocked;
-        btn.innerHTML = `
-          <span class="lvl-lbl">Level</span>
-          <span class="lvl-num">${isUnlocked ? lvl : '🔒'}</span>
-          <span class="lvl-stars">${isUnlocked ? ('⭐'.repeat(stars) + '☆'.repeat(3 - stars)) : 'Locked'}</span>
-        `;
-        if (isUnlocked) {
-          btn.addEventListener('click', () => startLevel(lvl));
+        if (isProLocked) {
+          btn.className = 'btn-3d level-node pro-locked';
+          btn.innerHTML = `
+            <span class="lvl-lbl">Lvl ${lvl}</span>
+            <span class="lvl-num">👑</span>
+            <span class="lvl-stars" style="font-weight:800; font-size:0.75rem;">PRO</span>
+          `;
+          btn.addEventListener('click', () => openProModal());
+        } else {
+          btn.className = `btn-3d level-node ${isCompleted ? 'completed' : isUnlocked ? 'unlocked' : 'locked'}`;
+          btn.disabled = !isUnlocked;
+          btn.innerHTML = `
+            <span class="lvl-lbl">Level</span>
+            <span class="lvl-num">${isUnlocked ? lvl : '🔒'}</span>
+            <span class="lvl-stars">${isUnlocked ? ('⭐'.repeat(stars) + '☆'.repeat(3 - stars)) : 'Locked'}</span>
+          `;
+          if (isUnlocked) {
+            btn.addEventListener('click', () => startLevel(lvl));
+          }
         }
         grid.appendChild(btn);
       }
+    }
+
+    function openProModal() {
+      if (!activeStudent) return;
+      SoundFX.pop();
+      const avEmoji = (AVATARS[activeStudent.avatar] || AVATARS.owl).emoji;
+      document.getElementById('proModalStudent').innerHTML = `
+        <span>${avEmoji} ${activeStudent.name}</span>
+        <span style="background:#1e3a8a; color:#fff; padding:3px 9px; border-radius:9px; font-size:0.82rem;">${activeStudent.studentId}</span>
+      `;
+      document.getElementById('btnPayRazorpay').textContent = `💳 Pay ${PRO_CONFIG.priceDisplay} via UPI App`;
+      document.getElementById('proUpiText').textContent = PRO_CONFIG.upiId;
+      document.getElementById('inputProCode').value = '';
+      document.getElementById('proError').textContent = '';
+      document.getElementById('proUnlockBody').style.display = 'flex';
+      document.getElementById('proSuccessBox').style.display = 'none';
+      showScreen('proModal');
+    }
+
+    async function handleProUnlock() {
+      if (!activeStudent) return;
+      const rawCode = document.getElementById('inputProCode').value.trim().toUpperCase();
+      const errEl = document.getElementById('proError');
+      const validSet = PRO_CONFIG.validCodes.map(c => c.trim().toUpperCase());
+
+      if (!rawCode) {
+        errEl.textContent = 'Please enter a Pro Unlock Code.';
+        SoundFX.wrong();
+        return;
+      }
+
+      if (!validSet.includes(rawCode)) {
+        errEl.textContent = 'Invalid code. Please check your code or message us on WhatsApp.';
+        SoundFX.wrong();
+        return;
+      }
+
+      errEl.textContent = '';
+      activeStudent.isPro = true;
+      await saveStudentToDB(activeStudent);
+      syncDashboardHeader();
+      renderLevelMap();
+
+      SoundFX.fanfare();
+      spawnParticles(cw * 0.5, ch * 0.4, ['#fbbf24', '#f59e0b', '#22c55e', '#3b82f6', '#ec4899'], 45);
+      document.getElementById('proUnlockBody').style.display = 'none';
+      document.getElementById('proSuccessBox').style.display = 'flex';
+      showToast('👑 Pro Unlocked! All Levels 4–10 are now available!', false, 2800);
     }
 
     function openTrophyRoom() {
@@ -2585,6 +2855,36 @@
       showScreen('homeScreen');
     });
 
+    // Pro Modal Listeners
+    document.getElementById('btnGoPro').addEventListener('click', openProModal);
+    document.getElementById('btnClosePro').addEventListener('click', () => {
+      SoundFX.pop();
+      showScreen('homeScreen');
+    });
+    document.getElementById('btnProDone').addEventListener('click', () => {
+      SoundFX.pop();
+      enterDashboard();
+    });
+    document.getElementById('btnPayRazorpay').addEventListener('click', () => {
+      SoundFX.pop();
+      window.location.href = PRO_CONFIG.paymentLink;
+    });
+    document.getElementById('btnCopyUpi').addEventListener('click', () => {
+      copyTextToClipboard(PRO_CONFIG.upiId);
+    });
+    document.getElementById('btnWhatsappCode').addEventListener('click', () => {
+      SoundFX.pop();
+      const sid = activeStudent ? activeStudent.studentId : 'VQ-0000';
+      const sname = activeStudent ? activeStudent.name : 'Student';
+      const msg = encodeURIComponent(`Hi! I paid ${PRO_CONFIG.priceDisplay} to ${PRO_CONFIG.upiId} for VidyaQuest Pro. Student Name: ${sname}, Student ID: ${sid}. Please share my Pro Unlock Code.`);
+      window.open(`https://wa.me/${PRO_CONFIG.whatsappNumber}?text=${msg}`, '_blank', 'noopener,noreferrer');
+    });
+    document.getElementById('btnUnlockPro').addEventListener('click', handleProUnlock);
+    document.getElementById('inputProCode').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleProUnlock();
+    });
+
+    // Dashboard Class & Subject Selectors
     document.querySelectorAll('#classSelector .class-btn').forEach(b => {
       b.addEventListener('click', () => {
         SoundFX.pop();
@@ -2618,14 +2918,19 @@
     }
     document.getElementById('btnSoundHome').addEventListener('click', () => { SoundFX.toggle(); syncSoundIcons(); });
     document.getElementById('btnSoundHud').addEventListener('click', () => { SoundFX.toggle(); syncSoundIcons(); });
-
-    // HUD & Result Buttons
     document.getElementById('btnHomeHud').addEventListener('click', () => {
       SoundFX.pop();
       document.getElementById('hudOverlay').classList.add('hidden');
       enterDashboard();
     });
-    document.getElementById('btnNextLevel').addEventListener('click', () => startLevel(gameState.currentLevel + 1));
+    document.getElementById('btnNextLevel').addEventListener('click', () => {
+      const nextLvl = gameState.currentLevel + 1;
+      if (nextLvl >= 4 && !(activeStudent && activeStudent.isPro)) {
+        openProModal();
+      } else {
+        startLevel(nextLvl);
+      }
+    });
     document.getElementById('btnReplayLevel').addEventListener('click', () => startLevel(gameState.currentLevel));
     document.getElementById('btnBackToMap').addEventListener('click', () => {
       SoundFX.pop();
